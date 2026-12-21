@@ -300,8 +300,9 @@ export class Game {
   aimExploreCam(): void {
     const y = this.world.heightAt(this.player.x, this.player.z);
     this.cam.tLook.set(this.player.x, y + 0.9, this.player.z);
-    this.cam.tPos.set(this.player.x, y + 8.3, this.player.z + 8.9);
-    this.cam.tFov = 38;
+    // Tele-Perspektive von weiter weg: flacht die Szene ab wie ein Miniatur-Diorama
+    this.cam.tPos.set(this.player.x, y + 10.9, this.player.z + 11.6);
+    this.cam.tFov = 29;
   }
 
   // ───────────── Schleife ─────────────
@@ -316,7 +317,11 @@ export class Game {
       this.last = now;
       const steps = this.timeScale > 1 ? Math.round(this.timeScale) : 1;
       for (let i = 0; i < steps; i++) this.step(raw * (this.timeScale > 1 ? 1 : this.timeScale));
-      this.pipe.render(this.mode === 'aim' ? 0.2 : this.mode === 'battle' ? 0.55 : 1);
+      // Schärfeebene liegt auf dem Blickpunkt (Spielfigur bzw. Kampfmitte)
+      const fd = this.camera.position.distanceTo(this.cam.look);
+      if (this.mode === 'aim') this.pipe.render(0.55, fd + 4, 13);
+      else if (this.mode === 'battle') this.pipe.render(0.85, fd, 6.5);
+      else this.pipe.render(1, fd, 6);
       this.frames++;
     };
     requestAnimationFrame(frame);

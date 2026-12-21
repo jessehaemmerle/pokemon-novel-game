@@ -447,3 +447,9 @@ module.exports.gfx2 = async (c) => {
   await c.wait(1500); await c.shot('gfx_low');
   console.log(await c.ev(() => ({ q: window.__game.game.pipe.quality, h: window.__game.game.pipe.height, calls: window.__game.game.renderer.info.render.calls })));
 };
+module.exports.gfx3 = async (c) => {
+  await startNew(c);
+  await spam(c, 'Enter', 4, 200);
+  await c.ev(() => { const G = window.__game; G.debugStart('zuendel', 12, ['hasStarter','main1_done','grunt1_done','main2_done','has_siegel','main4_done']); G.game.state.defeatedTrainers.push('t_mia','t_tomte','t_ole','t_spaeher1','t_runa','t_spaeher2','t_nele','t_ylva'); });
+  for (const [n, x, z] of [['frost', 50.5, 16.5], ['village', 20.5, 80.5]]) { await tp(c, x, z); await c.wait(3200); await c.shot('gfx3_' + n); }
+};

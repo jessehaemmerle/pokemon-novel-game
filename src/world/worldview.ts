@@ -114,7 +114,18 @@ export class WorldView {
     const shade = (x: number, z: number, depth: number) => {
       const dx = hAt(x - 1, z) - hAt(x + 1, z);
       const dz = hAt(x, z - 1) - hAt(x, z + 1);
-      let v = 0.97 + (dx + dz) * 0.0 + (hash2(x, z, 9) - 0.5) * 0.09;
+      let v = 0.99 + (dx + dz) * 0.0 + (hash2(x, z, 9) - 0.5) * 0.09;
+      // Kontaktschatten: Boden am Fuß von Bäumen, Felsen, Wänden und Häusern wird dunkler
+      let ao = 0;
+      for (const [ox, oz] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) {
+        const tx = x + ox;
+        const tz = z + oz;
+        if (!w.inb(tx, tz)) continue;
+        const pr = w.prop[w.idx(tx, tz)];
+        if (pr === P.TREE || pr === P.TREE2 || pr === P.PINE || pr === P.SNOWPINE || pr === P.DEADTREE || pr === P.CLIFF || pr === P.HOUSE || pr === P.BIGROCK || pr === P.PILLAR) ao += 1;
+        else if (pr === P.ROCK || pr === P.ASHROCK || pr === P.BUSH || pr === P.CRYSTAL || pr === P.ICECRYSTAL) ao += 0.5;
+      }
+      v *= 1 - Math.min(0.34, ao * 0.1);
       v = Math.max(0.58, Math.min(1.12, v));
       if (depth > 2) v *= Math.max(0.45, 1 - (depth - 2) * 0.1);
       return v;

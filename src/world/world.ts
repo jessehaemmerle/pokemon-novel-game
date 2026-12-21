@@ -497,7 +497,7 @@ export class World {
         e /= n;
         amp /= n;
         fl /= n;
-        let h = e + (fbm(x * 0.13, z * 0.13, 300, 4) - 0.5) * 2.4 * amp * fl;
+        let h = e + (fbm(x * 0.13, z * 0.13, 300, 4) - 0.5) * 3.3 * amp * fl;
         if (water === n) h -= 0.55;
         else if (water > 0) h -= 0.2;
         this.hgt[z * (W + 1) + x] = h;

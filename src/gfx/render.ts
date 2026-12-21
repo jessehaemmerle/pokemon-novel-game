@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { TexturePass } from 'three/examples/jsm/postprocessing/TexturePass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
@@ -24,49 +24,74 @@ interface Mood {
 }
 
 const MOODS: Record<string, Mood> = {
-  town: { sun: '#fff6e8', sunI: 2.45, top: '#4a8fd6', horizon: '#c4e2f2', hemiSky: '#dcecff', hemiGround: '#948a66', hemiI: 1.75 },
-  field: { sun: '#fff6e8', sunI: 2.45, top: '#4a8fd6', horizon: '#c4e2f2', hemiSky: '#dcecff', hemiGround: '#948a66', hemiI: 1.75 },
-  forest: { sun: '#f2ffd0', sunI: 2.3, top: '#3a8478', horizon: '#a4cdb0', hemiSky: '#cdeccf', hemiGround: '#56703f', hemiI: 1.5 },
-  ridge: { sun: '#ffcf9e', sunI: 2.8, top: '#a85a3a', horizon: '#ecb690', hemiSky: '#ffdcc4', hemiGround: '#70443a', hemiI: 1.45 },
-  frost: { sun: '#eef6ff', sunI: 2.4, top: '#5e9cd8', horizon: '#deeefa', hemiSky: '#e8f3ff', hemiGround: '#aebcd4', hemiI: 1.8 },
-  ruin: { sun: '#e0d0ff', sunI: 2.3, top: '#34296e', horizon: '#ac9cdc', hemiSky: '#dcd0ff', hemiGround: '#5c5284', hemiI: 1.6 },
+  town: { sun: '#fff6e8', sunI: 2.79, top: '#4a8fd6', horizon: '#c4e2f2', hemiSky: '#dcecff', hemiGround: '#948a66', hemiI: 1.40 },
+  field: { sun: '#fff6e8', sunI: 2.79, top: '#4a8fd6', horizon: '#c4e2f2', hemiSky: '#dcecff', hemiGround: '#948a66', hemiI: 1.40 },
+  forest: { sun: '#f2ffd0', sunI: 2.62, top: '#3a8478', horizon: '#a4cdb0', hemiSky: '#cdeccf', hemiGround: '#56703f', hemiI: 1.20 },
+  ridge: { sun: '#ffcf9e', sunI: 3.19, top: '#a85a3a', horizon: '#ecb690', hemiSky: '#ffdcc4', hemiGround: '#70443a', hemiI: 1.16 },
+  frost: { sun: '#eef6ff', sunI: 1.75, top: '#5e9cd8', horizon: '#deeefa', hemiSky: '#e8f3ff', hemiGround: '#aebcd4', hemiI: 1.15 },
+  ruin: { sun: '#e0d0ff', sunI: 1.9, top: '#34296e', horizon: '#ac9cdc', hemiSky: '#dcd0ff', hemiGround: '#5c5284', hemiI: 1.1 },
 };
 
 const FinalShader = {
   uniforms: {
     tDiffuse: { value: null as THREE.Texture | null },
+    tDepth: { value: null as THREE.Texture | null },
     uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) },
     uDof: { value: 1 },
     uFocus: { value: 0.5 },
+    uNear: { value: 0.1 },
+    uFar: { value: 140 },
+    uFocusDist: { value: 14 },
+    uRange: { value: 5 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
+    uniform sampler2D tDepth;
     uniform vec2 uTexel;
     uniform float uDof;
     uniform float uFocus;
+    uniform float uNear;
+    uniform float uFar;
+    uniform float uFocusDist;
+    uniform float uRange;
     varying vec2 vUv;
+    // Abstand zur Kamera aus dem Tiefenpuffer
+    float viewDist(vec2 uv) {
+      float n = texture2D(tDepth, uv).x * 2.0 - 1.0;
+      return 2.0 * uNear * uFar / (uFar + uNear - n * (uFar - uNear));
+    }
+    // Unschärfekreis: wächst mit dem Abstand zur Schärfeebene (Tilt-Shift),
+    // unterstützt vom klassischen Bildstreifen oben/unten
+    float coc(vec2 uv) {
+      float c = smoothstep(0.3, 1.0, abs(viewDist(uv) - uFocusDist) / uRange);
+      float band = smoothstep(0.24, 0.54, abs(uv.y - uFocus));
+      return clamp(max(c, band * 0.7), 0.0, 1.0) * uDof;
+    }
     void main() {
-      // Tilt-Shift: Unschärfe wächst mit dem Abstand zur Fokuszeile
-      float d = abs(vUv.y - uFocus);
-      float amt = smoothstep(0.13, 0.5, d) * uDof;
-      vec3 col = vec3(0.0);
-      for (int i = 0; i < 16; i++) {
-        float a = float(i) * 2.399963;
-        float r = sqrt((float(i) + 0.5) / 16.0);
-        vec2 o = vec2(cos(a), sin(a)) * r * amt * uTexel * 10.0;
-        col += texture2D(tDiffuse, vUv + o).rgb;
+      float c0 = coc(vUv);
+      vec3 col = texture2D(tDiffuse, vUv).rgb;
+      if (c0 > 0.02) {
+        float tot = 1.0;
+        for (int i = 0; i < 18; i++) {
+          float a = float(i) * 2.399963;
+          float r = sqrt((float(i) + 0.5) / 18.0);
+          vec2 uv = vUv + vec2(cos(a), sin(a)) * r * c0 * uTexel * 11.0;
+          // scharfe Flächen sollen nicht in unscharfe hineinbluten
+          float w = 0.2 + coc(uv);
+          col += texture2D(tDiffuse, uv).rgb * w;
+          tot += w;
+        }
+        col /= tot;
       }
-      col /= 16.0;
-      // Farbstimmung: etwas Sättigung und Kontrast, kühle Schatten, warme Lichter
+      // Miniatur-Look: etwas kräftigere Farben und Kontraste, kühle Schatten, warme Lichter
       float l = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(l), col, 1.06);
+      col = mix(vec3(l), col, 1.12);
       vec3 c = clamp(col, 0.0, 1.0);
-      col = mix(c, c * c * (3.0 - 2.0 * c), 0.14);
+      col = mix(c, c * c * (3.0 - 2.0 * c), 0.2);
       col *= mix(vec3(0.90, 0.95, 1.10), vec3(1.08, 1.02, 0.90), smoothstep(0.12, 0.8, l));
-      // Vignette
       vec2 q = vUv - 0.5;
       col *= 1.0 - dot(q, q) * 0.95;
       gl_FragColor = vec4(col, 1.0);
@@ -74,13 +99,14 @@ const FinalShader = {
 };
 
 export class RenderPipeline {
-  readonly sun = new THREE.DirectionalLight(0xfff0d2, 2.7);
-  readonly hemi = new THREE.HemisphereLight(0xdcecff, 0x948a66, 1.75);
-  readonly fog = new THREE.Fog(0xc4e2f2, 20, 58);
+  readonly sun = new THREE.DirectionalLight(0xfff0d2, 2.9);
+  readonly hemi = new THREE.HemisphereLight(0xdcecff, 0x948a66, 1.4);
+  readonly fog = new THREE.Fog(0xc4e2f2, 23, 60);
   quality: Quality = 'high';
   /** Tatsächliche Renderhöhe (für pixelgenaue Effekte). */
   height = 720;
   private composer: EffectComposer;
+  private sceneRT: THREE.WebGLRenderTarget;
   private bloom: UnrealBloomPass;
   private final: ShaderPass;
   private skyCanvas = document.createElement('canvas');
@@ -122,13 +148,17 @@ export class RenderPipeline {
     this.skyTex.colorSpace = THREE.SRGBColorSpace;
     scene.background = this.skyTex;
 
-    const rt = new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType, samples: 4 });
+    // Szene mit Tiefenpuffer rendern – die Tiefe steuert die Schärfeebene
+    this.sceneRT = new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType, samples: 4 });
+    this.sceneRT.depthTexture = new THREE.DepthTexture(1280, 720);
+    const rt = new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType });
     this.composer = new EffectComposer(renderer, rt);
-    this.composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.48, 0.85, 0.84);
+    this.composer.addPass(new TexturePass(this.sceneRT.texture));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.4, 0.8, 0.97);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.final = new ShaderPass(FinalShader);
+    this.final.uniforms.tDepth.value = this.sceneRT.depthTexture;
     this.composer.addPass(this.final);
     this.applyQuality();
   }
@@ -164,6 +194,7 @@ export class RenderPipeline {
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
+    this.sceneRT.setSize(w, h);
     this.final.uniforms.uTexel.value.set(1 / w, 1 / h);
   }
 
@@ -206,12 +237,20 @@ export class RenderPipeline {
   }
 
   /** dof: Stärke der Tiefenunschärfe (0..1). */
-  render(dof: number): void {
+  render(dof: number, focusDist = 14, range = 5): void {
     if (this.quality === 'low') {
       this.renderer.render(this.scene, this.camera);
       return;
     }
-    this.final.uniforms.uDof.value += (dof - this.final.uniforms.uDof.value) * 0.08;
+    const u = this.final.uniforms;
+    u.uDof.value += (dof - u.uDof.value) * 0.08;
+    u.uFocusDist.value += (focusDist - u.uFocusDist.value) * 0.18;
+    u.uRange.value += (range - u.uRange.value) * 0.08;
+    u.uNear.value = this.camera.near;
+    u.uFar.value = this.camera.far;
+    this.renderer.setRenderTarget(this.sceneRT);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
     this.composer.render();
   }
 }
