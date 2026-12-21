@@ -99,7 +99,7 @@ export function runAim(opts: AimOpts): Promise<AimResult> {
     const geo = new THREE.BufferGeometry();
     const posArr = new Float32Array(maxPts * 3);
     geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xfff2a0, size: 3, sizeAttenuation: false, depthTest: false, transparent: true }));
+    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xfff2a0, size: Math.max(3, (3 * game.pipe.height) / 360), sizeAttenuation: false, depthTest: false, transparent: true }));
     dots.renderOrder = 20;
     dots.frustumCulled = false;
     game.scene.add(dots);

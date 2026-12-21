@@ -5,6 +5,7 @@ import { input } from '../core/input';
 import { FX } from '../battle/fx';
 import { ITEMS } from '../data/items';
 import { drawCampfire, drawMarketStall, drawRift, drawWell } from '../gfx/textures';
+import { RenderPipeline } from '../gfx/render';
 import { ui } from '../ui/ui';
 import { Actor, makeHumanActor, makeObjectActor, type CamInfo } from '../world/actors';
 import { GATES, P, POI, World, ZONES } from '../world/world';
@@ -102,8 +103,8 @@ export class Game {
   zone = 0;
   private tweens: Tween[] = [];
   private busyDepth = 0;
-  private skyColor = new THREE.Color('#a8d4ea');
-  private skyTarget = new THREE.Color('#a8d4ea');
+  pipe!: RenderPipeline;
+  private ambientAcc = 0;
   private hudTimer = 0;
   private last = 0;
   /** Wird jede Frame aufgerufen (Oberwelt, Zielen …). */
@@ -116,10 +117,7 @@ export class Game {
 
   init(canvas: HTMLCanvasElement): void {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(1);
-    this.renderer.setSize(640, 360, false);
-    this.scene.background = this.skyColor;
-    this.scene.fog = new THREE.Fog(this.skyColor, 17, 46);
+    this.pipe = new RenderPipeline(this.renderer, this.scene, this.camera);
     this.world = new World();
     this.view = new WorldView(this.world);
     this.fx = new FX(this.world);
@@ -130,6 +128,8 @@ export class Game {
     this.buildObjects();
     ui.init();
     input.init(document.getElementById('stage') as HTMLElement);
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
   }
 
   private buildObjects(): void {
@@ -141,6 +141,7 @@ export class Game {
     });
     POI.campfires.forEach(([x, z], index) => {
       const a = makeObjectActor('campfire', [drawCampfire(0), drawCampfire(1)], 1.25);
+      a.mesh.castShadow = false;
       a.fps = 6;
       a.setPos(x + 0.5, z + 0.5);
       this.addActor(a);
@@ -148,6 +149,7 @@ export class Game {
     });
     POI.rifts.forEach(([x, z], index) => {
       const a = makeObjectActor('rift', [drawRift(0), drawRift(1)], index === 3 ? 5 : 3.4);
+      a.mesh.castShadow = false;
       a.fps = 5;
       a.setPos(x + 0.5, z + 0.5);
       a.lift = 0.25;
@@ -163,6 +165,29 @@ export class Game {
     POI.signs.forEach(([x, z, text], index) => {
       this.objects.push({ kind: 'sign', x: x + 0.5, z: z + 0.5, text, index });
     });
+  }
+
+  resize(): void {
+    const st = document.getElementById('stage') as HTMLElement;
+    this.pipe.resize(st.clientWidth || 640, st.clientHeight || 360);
+  }
+
+  /** Schwebeteilchen je Gebiet: Pollen, Glühwürmchen, Funken, Schnee. */
+  private ambient(dt: number): void {
+    const mood = ZONES[this.zone || 1].music;
+    const rate = mood === 'frost' || mood === 'ruin' ? 26 : mood === 'forest' ? 7 : mood === 'ridge' ? 10 : 6;
+    this.ambientAcc += dt * rate;
+    while (this.ambientAcc >= 1) {
+      this.ambientAcc -= 1;
+      const x = this.cam.look.x + (Math.random() - 0.5) * 30;
+      const z = this.cam.look.z + (Math.random() - 0.6) * 22;
+      const y = this.world.heightAt(x, z);
+      const fx = this.fx;
+      if (mood === 'frost' || mood === 'ruin') fx.spawn('snow', x, y + 7 + Math.random() * 3, z, { vy: -1.6 - Math.random(), vx: -0.5, life: 5, size: 0.1 + Math.random() * 0.08, size1: 0.08, color: mood === 'ruin' ? '#d8c8ff' : '#ffffff', add: mood === 'ruin' });
+      else if (mood === 'forest') fx.spawn('orb', x, y + 0.5 + Math.random() * 2.5, z, { vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.3) * 0.4, vz: (Math.random() - 0.5) * 0.5, life: 3.5, size: 0.02, size1: 0.16, color: '#d8ff80', add: true });
+      else if (mood === 'ridge') fx.spawn('spark', x, y + 0.2, z, { vy: 1.2 + Math.random(), vx: (Math.random() - 0.5) * 0.6, life: 3, size: 0.12, size1: 0.02, color: Math.random() > 0.5 ? '#ff9a40' : '#ffd060', add: true });
+      else fx.spawn('dust', x, y + 0.6 + Math.random() * 3, z, { vx: 0.5 + Math.random() * 0.5, vy: (Math.random() - 0.4) * 0.25, vz: (Math.random() - 0.5) * 0.3, life: 5, size: 0.03, size1: 0.11, color: '#fff6c8', add: true });
+    }
   }
 
   addActor(a: Actor): void {
@@ -247,8 +272,7 @@ export class Game {
     this.zone = zid;
     const zd = ZONES[zid];
     if (announce) ui.banner(zd.name, zd.sub);
-    this.skyTarget.set(ZONE_SKY[zd.music] ?? '#a8d4ea');
-    ui.setTint(ZONE_TINT[zd.music] ?? '#ffffff');
+    this.pipe.setMood(zd.music);
     if (this.mode !== 'battle') audio.music(zd.music);
   }
 
@@ -280,7 +304,7 @@ export class Game {
       this.last = now;
       const steps = this.timeScale > 1 ? Math.round(this.timeScale) : 1;
       for (let i = 0; i < steps; i++) this.step(raw * (this.timeScale > 1 ? 1 : this.timeScale));
-      this.renderer.render(this.scene, this.camera);
+      this.pipe.render(this.mode === 'aim' ? 0.2 : this.mode === 'battle' ? 0.55 : 1);
       this.frames++;
     };
     requestAnimationFrame(frame);
@@ -311,7 +335,8 @@ export class Game {
     for (const a of this.actors) a.update(dt, this.world, ci);
     this.fx.update(dt, this.camera);
     this.view.update(dt);
-    this.skyColor.lerp(this.skyTarget, 1 - Math.exp(-dt * 2));
+    this.pipe.update(dt, this.cam.look);
+    this.ambient(dt);
     if (this.started) {
       this.state.playtime += dt;
       this.hudTimer -= dt;

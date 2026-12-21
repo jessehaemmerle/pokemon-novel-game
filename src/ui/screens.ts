@@ -420,11 +420,12 @@ export async function openPauseMenu(): Promise<void> {
         { label: 'Speichern' },
         { label: audio.muted ? 'Ton: aus' : 'Ton: an' },
         { label: 'Steuerung' },
+        { label: game.pipe.quality === 'high' ? 'Grafik: hoch' : 'Grafik: niedrig' },
         { label: 'Schließen' },
       ],
       { title: `${st.money} Taler · ${Math.floor(st.playtime / 60)} min`, style: { right: '14px', top: '14px', position: 'absolute', zIndex: '9' }, start },
     );
-    if (c < 0 || c === 8) return;
+    if (c < 0 || c === 9) return;
     start = c;
     if (c === 0) await partyScreen();
     else if (c === 1) await boxScreen();
@@ -437,6 +438,10 @@ export async function openPauseMenu(): Promise<void> {
       ui.toast(ok ? 'Spielstand gespeichert.' : 'Speichern ist in dieser Umgebung nicht möglich.');
     } else if (c === 6) audio.setMuted(!audio.muted);
     else if (c === 7) await helpScreen();
+    else if (c === 8) {
+      game.pipe.setQuality(game.pipe.quality === 'high' ? 'low' : 'high');
+      game.resize();
+    }
   }
 }
 

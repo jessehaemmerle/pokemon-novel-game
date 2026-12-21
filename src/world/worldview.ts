@@ -7,6 +7,7 @@ import {
   buildTileAtlas, T, type TileAtlas, pcTexture, drawTree, drawPine, drawDeadTree, drawBush, drawRock, drawTallGrass, drawFlower,
   drawCrystal, drawStump, drawSign, drawFence, drawCliffTexture, drawWater, buildHouseTextures,
 } from '../gfx/textures';
+import { addWind, depthMaterialFor, makeWaterNormalMap } from '../gfx/render';
 import { G, P, S, W, H, Z, ZONES, HOUSES, type World } from './world';
 
 interface PropCfg {
@@ -37,6 +38,7 @@ export class WorldView {
   private tileVert = new Int32Array(W * H).fill(-1);
   private water!: THREE.Mesh;
   private waterTex: THREE.Texture[] = [];
+  private waterNormal!: THREE.Texture;
   private propMeshes = new Map<number, THREE.InstancedMesh>();
   private propCfg = new Map<number, PropCfg>();
   private propCount = new Map<number, number>();
@@ -107,12 +109,13 @@ export class WorldView {
     const w = this.world;
     const pos: number[] = [];
     const col: number[] = [];
+    const nrm: number[] = [];
     const s = W + 1;
     const hAt = (x: number, z: number) => w.hgt[Math.max(0, Math.min(H, z)) * s + Math.max(0, Math.min(W, x))];
     const shade = (x: number, z: number, depth: number) => {
       const dx = hAt(x - 1, z) - hAt(x + 1, z);
       const dz = hAt(x, z - 1) - hAt(x, z + 1);
-      let v = 0.9 + dx * 0.22 + dz * 0.16 + (hash2(x, z, 9) - 0.5) * 0.07;
+      let v = 0.97 + (dx + dz) * 0.0 + (hash2(x, z, 9) - 0.5) * 0.09;
       v = Math.max(0.58, Math.min(1.12, v));
       if (depth > 2) v *= Math.max(0.45, 1 - (depth - 2) * 0.1);
       return v;
@@ -129,6 +132,12 @@ export class WorldView {
         const lava = w.ground[i] === G.LAVA;
         for (const [cx, cz] of corners) {
           pos.push(cx, hAt(cx, cz), cz);
+          {
+            const nx = hAt(cx - 1, cz) - hAt(cx + 1, cz);
+            const nz = hAt(cx, cz - 1) - hAt(cx, cz + 1);
+            const nl = Math.hypot(nx, 2, nz);
+            nrm.push(nx / nl, 2 / nl, nz / nl);
+          }
           const v = lava ? 1.05 : shade(cx, cz, w.wallDepth[i]);
           col.push(v, v, v);
         }
@@ -138,13 +147,15 @@ export class WorldView {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     this.uvAttr = new THREE.BufferAttribute(new Float32Array(vert * 2), 2);
     this.uvAttr.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('uv', this.uvAttr);
     for (const [x, z] of tiles) this.writeUV(this.tileVert[w.idx(x, z)], x, z);
     geo.computeBoundingSphere();
-    const mat = new THREE.MeshBasicMaterial({ map: this.atlas.texture, vertexColors: true });
+    const mat = new THREE.MeshLambertMaterial({ map: this.atlas.texture, vertexColors: true });
     this.terrain = new THREE.Mesh(geo, mat);
+    this.terrain.receiveShadow = true;
     this.terrain.matrixAutoUpdate = false;
     this.group.add(this.terrain);
   }
@@ -202,9 +213,13 @@ export class WorldView {
     wt.wrapS = THREE.RepeatWrapping;
     wt.wrapT = THREE.RepeatWrapping;
     this.waterTex = [wt];
-    const mat = new THREE.MeshBasicMaterial({ map: this.waterTex[0], transparent: true, opacity: 0.86 });
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    this.waterNormal = makeWaterNormalMap();
+    const mat = new THREE.MeshPhongMaterial({ map: this.waterTex[0], transparent: true, opacity: 0.84, shininess: 140, specular: new THREE.Color('#ffffff'), normalMap: this.waterNormal, normalScale: new THREE.Vector2(0.55, 0.55) });
+    this.waterNormal.repeat.set(0.35, 0.35);
     this.water = new THREE.Mesh(geo, mat);
     this.water.renderOrder = 1;
+    this.water.receiveShadow = true;
     this.group.add(this.water);
   }
 
@@ -302,7 +317,10 @@ export class WorldView {
       geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, vertexColors: true }));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, vertexColors: true }));
+      m.castShadow = true;
+      m.receiveShadow = true;
       m.matrixAutoUpdate = false;
       this.group.add(m);
     };
@@ -351,8 +369,10 @@ export class WorldView {
         const cx = Math.cos(ang) * 0.5;
         const cz = Math.sin(ang) * 0.5;
         const v = [[-cx, 0, -cz, 0, 0], [cx, 0, cz, 1, 0], [-cx, 1, -cz, 0, 1], [cx, 1, cz, 1, 1]];
-        for (const k of [0, 1, 2, 2, 1, 3]) { p.push(v[k][0], v[k][1], v[k][2]); u.push(v[k][3], v[k][4]); }
+        // beide Seiten (Normale zeigt nach oben, damit das Licht gleichmäßig fällt)
+        for (const k of [0, 1, 2, 2, 1, 3, 2, 1, 0, 3, 1, 2]) { p.push(v[k][0], v[k][1], v[k][2]); u.push(v[k][3], v[k][4]); }
       }
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
       g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       return g;
@@ -362,7 +382,8 @@ export class WorldView {
       const v = [[-0.5, 0, 0, 0, 0], [0.5, 0, 0, 1, 0], [-0.5, 1, 0, 0, 1], [0.5, 1, 0, 1, 1]];
       const p: number[] = [];
       const u: number[] = [];
-      for (const k of [0, 1, 2, 2, 1, 3]) { p.push(v[k][0], v[k][1], v[k][2]); u.push(v[k][3], v[k][4]); }
+      for (const k of [0, 1, 2, 2, 1, 3, 2, 1, 0, 3, 1, 2]) { p.push(v[k][0], v[k][1], v[k][2]); u.push(v[k][3], v[k][4]); }
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
       g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       return g;
@@ -370,8 +391,17 @@ export class WorldView {
     for (const [type, c] of this.propCfg) {
       const n = (counts.get(type) ?? 0) + c.spare;
       if (n === 0) continue;
-      const mat = new THREE.MeshBasicMaterial({ map: c.tex, alphaTest: 0.5, side: THREE.DoubleSide });
+      const mat = new THREE.MeshLambertMaterial({ map: c.tex, alphaTest: 0.5 });
+      const soft = type === P.TALLGRASS || type === P.REED || type === P.FLOWER;
+      const leafy = type === P.TREE || type === P.TREE2 || type === P.PINE || type === P.SNOWPINE || type === P.BUSH;
+      if (soft) addWind(mat, 0.16);
+      else if (leafy) addWind(mat, 0.035);
       const mesh = new THREE.InstancedMesh(c.crossed ? crossedGeo : flatGeo, mat, n);
+      if (!soft) {
+        mesh.castShadow = true;
+        mesh.customDepthMaterial = depthMaterialFor(c.tex);
+      }
+      mesh.receiveShadow = soft;
       mesh.count = 0;
       mesh.frustumCulled = false;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -574,14 +604,17 @@ export class WorldView {
         geo.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3));
         geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2));
         geo.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3));
+        geo.computeVertexNormals();
         const m = new THREE.Mesh(geo, mat);
+        m.castShadow = true;
+        m.receiveShadow = true;
         m.matrixAutoUpdate = false;
         this.group.add(m);
       };
-      add(door, new THREE.MeshBasicMaterial({ map: tx.wallDoor, vertexColors: true }));
-      add(win, new THREE.MeshBasicMaterial({ map: tx.wallWindow, vertexColors: true }));
-      add(roof, new THREE.MeshBasicMaterial({ map: tx.roof, vertexColors: true, side: THREE.DoubleSide }));
-      add(gable, new THREE.MeshBasicMaterial({ color: ['#e2d6ba', '#d8c6a4', '#ccd0d6', '#e2d6ba'][h.variant % 4], vertexColors: true, side: THREE.DoubleSide }));
+      add(door, new THREE.MeshLambertMaterial({ map: tx.wallDoor, vertexColors: true }));
+      add(win, new THREE.MeshLambertMaterial({ map: tx.wallWindow, vertexColors: true }));
+      add(roof, new THREE.MeshLambertMaterial({ map: tx.roof, vertexColors: true, side: THREE.DoubleSide }));
+      add(gable, new THREE.MeshLambertMaterial({ color: ['#e2d6ba', '#d8c6a4', '#ccd0d6', '#e2d6ba'][h.variant % 4], vertexColors: true, side: THREE.DoubleSide }));
     }
   }
 
@@ -592,6 +625,7 @@ export class WorldView {
       this.uvDirty = false;
     }
     // Wasser: eine Textur, die langsam treibt und leicht pendelt
+    this.waterNormal.offset.set(this.time * 0.02, -this.time * 0.035);
     this.waterTex[0].offset.set(this.time * 0.035 + Math.sin(this.time * 0.9) * 0.03, this.time * 0.02 + Math.cos(this.time * 0.7) * 0.03);
   }
 }

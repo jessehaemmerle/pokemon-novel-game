@@ -18,7 +18,7 @@ npm test         # Unit-Tests (Kampflogik, Daten, Welt, 500+ Arten)
 
 | Wunsch | Umsetzung |
 | --- | --- |
-| 2.5D | 3D-Kachelwelt (Three.js) mit Pixel-Sprites als Billboards, gerendert in 640×360 und hochskaliert |
+| 2.5D | 3D-Kachelwelt (Three.js) mit Pixel-Sprites als Billboards im „HD-2D"-Stil: Sonnenlicht mit Echtzeit-Schatten, Bloom, Tiefenunschärfe, glänzendes Wasser, Wind im Gras, Schwebeteilchen. Im Menü lässt sich „Grafik: niedrig" wählen (oder `?q=low`) |
 | Wesen aus verschiedenen Regionen | Jede Art hat eine Herkunft (Valmora, Skjorn, Azhar, Mirako, Brennmark, „Jenseits des Risses") – die Risse sind der Kern der Geschichte. Dazu Regionalformen |
 | Freilaufende Wesen | Runlinge laufen sichtbar durch die Welt: scheu, ruhig, neugierig oder aggressiv; Alpha-Exemplare; hohes Gras und Schleichen verbergen dich |
 | Attacken, die mit der Welt interagieren | Kämpfe finden direkt in der Oberwelt statt. Feuer brennt Wiesen nieder (bleibt verbrannt), Wasser hinterlässt Pfützen (Blitz ×1,5), Frost macht Glatteis, Flora überwuchert, Erde hinterlässt Geröll; Bäume fangen Feuer oder werfen Beeren ab, Felsen zerbersten |

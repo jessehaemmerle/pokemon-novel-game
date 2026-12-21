@@ -431,3 +431,19 @@ module.exports.cc0 = async (c) => {
   await c.wait(900); await c.shot('cc0_world');
   await c.press('Tab'); await c.wait(200); await c.press('Enter'); await c.wait(300); await c.press('ArrowDown'); await c.press('ArrowDown'); await c.wait(200); await c.shot('cc0_party');
 };
+module.exports.gfx = async (c) => {
+  await c.wait(2500); await c.shot('gfx_title');
+  await startNew(c);
+  await c.ev(() => { const G = window.__game; G.debugStart('zuendel', 12, ['hasStarter','main1_done','grunt1_done','main2_done','has_siegel','main4_done']); G.game.state.defeatedTrainers.push('t_mia','t_tomte','t_ole','t_spaeher1','t_runa','t_spaeher2','t_nele','t_ylva'); });
+  const spots = [['village', 20.5, 80.5], ['meadow', 50.5, 80], ['forest', 88.5, 73.5], ['lake', 31.5, 53.5], ['ridge', 62.5, 42.5], ['frost', 50.5, 16.5]];
+  for (const [n, x, z] of spots) { await tp(c, x, z); await c.wait(2600); await c.shot('gfx_' + n); }
+};
+module.exports.gfx2 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { const G = window.__game; G.debugStart('zuendel', 9); G.game.state.party[0].moves = ['flammenstoss', 'funkenflug', 'kratzhieb', 'bruellen']; G.game.state.defeatedTrainers.push('t_mia', 't_tomte');
+    const ow = G.overworld; const g = G.game; const r = ow.roamers.find((r) => r.zone === 2 && !r.special); const [x, z] = g.world.findFree(52.5, 67.5); r.actor.setPos(x, z); r.mon.hp = 300; ow.teleportPlayer(x - 5, z + 0.5); G.ui.fast = false; g.run(() => ow.wildBattle(r, false)); });
+  await c.wait(7000); await c.press('Enter'); await c.wait(400); await c.press('Enter'); await c.wait(3200); await c.shot('gfx_battle');
+  await c.ev(() => { window.__game.ui.fast = true; window.__game.game.pipe.setQuality('low'); window.__game.game.resize(); });
+  await c.wait(1500); await c.shot('gfx_low');
+  console.log(await c.ev(() => ({ q: window.__game.game.pipe.quality, h: window.__game.game.pipe.height, calls: window.__game.game.renderer.info.render.calls })));
+};
