@@ -51,24 +51,24 @@ const FinalShader = {
     void main() {
       // Tilt-Shift: Unschärfe wächst mit dem Abstand zur Fokuszeile
       float d = abs(vUv.y - uFocus);
-      float amt = smoothstep(0.2, 0.55, d) * uDof;
+      float amt = smoothstep(0.13, 0.5, d) * uDof;
       vec3 col = vec3(0.0);
       for (int i = 0; i < 16; i++) {
         float a = float(i) * 2.399963;
         float r = sqrt((float(i) + 0.5) / 16.0);
-        vec2 o = vec2(cos(a), sin(a)) * r * amt * uTexel * 6.5;
+        vec2 o = vec2(cos(a), sin(a)) * r * amt * uTexel * 10.0;
         col += texture2D(tDiffuse, vUv + o).rgb;
       }
       col /= 16.0;
       // Farbstimmung: etwas Sättigung und Kontrast, kühle Schatten, warme Lichter
       float l = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(l), col, 1.03);
+      col = mix(vec3(l), col, 1.06);
       vec3 c = clamp(col, 0.0, 1.0);
       col = mix(c, c * c * (3.0 - 2.0 * c), 0.14);
-      col *= mix(vec3(0.95, 0.98, 1.07), vec3(1.05, 1.01, 0.94), smoothstep(0.15, 0.85, l));
+      col *= mix(vec3(0.90, 0.95, 1.10), vec3(1.08, 1.02, 0.90), smoothstep(0.12, 0.8, l));
       // Vignette
       vec2 q = vUv - 0.5;
-      col *= 1.0 - dot(q, q) * 0.6;
+      col *= 1.0 - dot(q, q) * 0.95;
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -125,7 +125,7 @@ export class RenderPipeline {
     const rt = new THREE.WebGLRenderTarget(1280, 720, { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(renderer, rt);
     this.composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.32, 0.7, 0.9);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.48, 0.85, 0.84);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.final = new ShaderPass(FinalShader);

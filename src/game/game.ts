@@ -143,6 +143,7 @@ export class Game {
       const a = makeObjectActor('campfire', [getPC('objects/campfire0'), getPC('objects/campfire1')], 1.25);
       a.mesh.castShadow = false;
       a.fps = 6;
+      this.addGlow(x + 0.5, z + 0.5, 1.1, '#ffae5c', 16, 10, true);
       a.setPos(x + 0.5, z + 0.5);
       this.addActor(a);
       this.objects.push({ kind: 'campfire', actor: a, x: x + 0.5, z: z + 0.5, index });
@@ -151,6 +152,7 @@ export class Game {
       const a = makeObjectActor('rift', [getPC('objects/rift0'), getPC('objects/rift1')], index === 3 ? 5 : 3.4);
       a.mesh.castShadow = false;
       a.fps = 5;
+      this.addGlow(x + 0.5, z + 0.5, 1.8, '#b48cff', 18, 11, false);
       a.setPos(x + 0.5, z + 0.5);
       a.lift = 0.25;
       this.addActor(a);
@@ -188,6 +190,16 @@ export class Game {
       else if (mood === 'ridge') fx.spawn('spark', x, y + 0.2, z, { vy: 1.2 + Math.random(), vx: (Math.random() - 0.5) * 0.6, life: 3, size: 0.12, size1: 0.02, color: Math.random() > 0.5 ? '#ff9a40' : '#ffd060', add: true });
       else fx.spawn('dust', x, y + 0.6 + Math.random() * 3, z, { vx: 0.5 + Math.random() * 0.5, vy: (Math.random() - 0.4) * 0.25, vz: (Math.random() - 0.5) * 0.3, life: 5, size: 0.03, size1: 0.11, color: '#fff6c8', add: true });
     }
+  }
+
+  private fireLights: THREE.PointLight[] = [];
+
+  /** Warme Lichtquelle in der Welt (Rastfeuer, Risse). */
+  private addGlow(x: number, z: number, up: number, color: string, intensity: number, dist: number, flicker: boolean): void {
+    const l = new THREE.PointLight(color, intensity, dist, 1.5);
+    l.position.set(x, this.world.heightAt(x, z) + up, z);
+    this.scene.add(l);
+    if (flicker) this.fireLights.push(l);
   }
 
   addActor(a: Actor): void {
@@ -336,6 +348,7 @@ export class Game {
     this.fx.update(dt, this.camera);
     this.view.update(dt);
     this.pipe.update(dt, this.cam.look);
+    for (let i = 0; i < this.fireLights.length; i++) this.fireLights[i].intensity = 15 + Math.sin(this.time * 9 + i * 2.1) * 2.5 + Math.sin(this.time * 23 + i) * 1.5;
     this.ambient(dt);
     if (this.started) {
       this.state.playtime += dt;

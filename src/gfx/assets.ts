@@ -95,38 +95,54 @@ export interface TileAtlas {
 export function loadTileAtlas(): TileAtlas {
   const canvas = getPC('world/tiles').toCanvas();
   const texture = textureFromCanvas(canvas);
-  const inset = 0.5;
+  // 64-Bit-Look: Umgebungstexturen werden weich (bilinear) gefiltert, Figuren bleiben pixelscharf
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  const tp = canvas.width / ATLAS_COLS;
+  const inset = 1.0;
   return {
     canvas,
     texture,
     uv(index: number) {
       const cx = index % ATLAS_COLS;
       const cy = Math.floor(index / ATLAS_COLS);
-      const u0 = (cx * TILE_PX + inset) / canvas.width;
-      const u1 = ((cx + 1) * TILE_PX - inset) / canvas.width;
-      const v1 = 1 - (cy * TILE_PX + inset) / canvas.height;
-      const v0 = 1 - ((cy + 1) * TILE_PX - inset) / canvas.height;
+      const u0 = (cx * tp + inset) / canvas.width;
+      const u1 = ((cx + 1) * tp - inset) / canvas.width;
+      const v1 = 1 - (cy * tp + inset) / canvas.height;
+      const v0 = 1 - ((cy + 1) * tp - inset) / canvas.height;
       return [u0, v0, u1, v1];
     },
   };
 }
 
 /** Kachelbare Textur (Wiederholung), wahlweise weich gefiltert. */
-export function repeatTexture(key: string, linear = false): THREE.CanvasTexture {
+export function repeatTexture(key: string, linear = false, data = false): THREE.CanvasTexture {
   const t = pcTexture(getPC(key));
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
   if (linear) {
     t.magFilter = THREE.LinearFilter;
-    t.minFilter = THREE.LinearFilter;
-    t.colorSpace = THREE.NoColorSpace;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    if (data) t.colorSpace = THREE.NoColorSpace;
+    t.needsUpdate = true;
   }
   return t;
 }
 
 export function houseTextures(variant: number): { wallDoor: THREE.Texture; wallWindow: THREE.Texture; roof: THREE.Texture } {
   const v = variant % 4;
-  return { wallDoor: repeatTexture('world/wall_door_' + v), wallWindow: repeatTexture('world/wall_window_' + v), roof: repeatTexture('world/roof_' + v) };
+  return { wallDoor: repeatTexture('world/wall_door_' + v, true), wallWindow: repeatTexture('world/wall_window_' + v, true), roof: repeatTexture('world/roof_' + v, true) };
+}
+
+/** Weich gefilterte Sprite-Textur für Vegetation und Felsen. */
+export function softTexture(key: string): THREE.CanvasTexture {
+  const t = pcTexture(getPC(key));
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
 }
 
 export function bubbleKey(sym: string): string {

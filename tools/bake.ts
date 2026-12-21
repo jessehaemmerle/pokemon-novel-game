@@ -8,39 +8,97 @@ import { makeWaterNormalMap } from '../src/gfx/render';
 import * as tx from '../src/gfx/textures';
 
 const images: Record<string, string> = {};
-const put = (key: string, src: PC | HTMLCanvasElement) => {
-  images[key] = (src instanceof PC ? src.toCanvas() : src).toDataURL('image/png');
+const mk = (w: number, h: number) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
 };
+/**
+ * Verdoppelt die Auflösung mit weicher Interpolation (kachelbar, wenn wrap) und legt feine
+ * Körnung darüber – ergibt die weichen, detailreichen Texturen der 64-Bit-Ära.
+ */
+function smooth2x(src: HTMLCanvasElement, wrap: boolean, grain: number, seed: number): HTMLCanvasElement {
+  const w = src.width;
+  const h = src.height;
+  const out = mk(w * 2, h * 2);
+  const ctx = out.getContext('2d')!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if (wrap) {
+    const tiled = mk(w * 3, h * 3);
+    const tctx = tiled.getContext('2d')!;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) tctx.drawImage(src, i * w, j * h);
+    ctx.drawImage(tiled, w - 0.25, h - 0.25, w, h, 0, 0, w * 2, h * 2);
+  } else ctx.drawImage(src, 0, 0, w * 2, h * 2);
+  if (grain > 0) {
+    const d = ctx.getImageData(0, 0, w * 2, h * 2);
+    for (let i = 0; i < d.data.length; i += 4) {
+      if (d.data[i + 3] === 0) continue;
+      const x = (i / 4) % (w * 2);
+      const y = Math.floor(i / 4 / (w * 2));
+      let n = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
+      n = (n - Math.floor(n) - 0.5) * 2 * grain;
+      d.data[i] += n;
+      d.data[i + 1] += n;
+      d.data[i + 2] += n;
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+  return out;
+}
+const asCanvas = (src: PC | HTMLCanvasElement) => (src instanceof PC ? src.toCanvas() : src);
+const put = (key: string, src: PC | HTMLCanvasElement) => {
+  images[key] = asCanvas(src).toDataURL('image/png');
+};
+/** Umgebungstextur (kachelbar) weich exportieren. */
+const putWorld = (key: string, src: PC | HTMLCanvasElement, grain = 5) => put(key, smooth2x(asCanvas(src), true, grain, key.length * 7.1));
+/** Vegetation/Felsen weich exportieren. */
+const putProp = (key: string, src: PC) => put(key, smooth2x(src.toCanvas(), false, 4, key.length * 3.3));
 
 // Welt
-put('world/tiles', tx.buildTileAtlas().canvas);
-put('world/cliff', tx.drawCliffTexture('#b0aaa0'));
-put('world/water', tx.drawWater(0));
+{
+  // Bodenatlas: jede Kachel einzeln weich hochrechnen, damit die Ränder nahtlos bleiben
+  const src = tx.buildTileAtlas().canvas;
+  const tp = tx.TILE_PX;
+  const out = mk(src.width * 2, src.height * 2);
+  const octx = out.getContext('2d')!;
+  for (let y = 0; y < src.height; y += tp) {
+    for (let x = 0; x < src.width; x += tp) {
+      const tile = mk(tp, tp);
+      tile.getContext('2d')!.drawImage(src, x, y, tp, tp, 0, 0, tp, tp);
+      octx.drawImage(smooth2x(tile, true, 5, x * 0.37 + y * 0.11), x * 2, y * 2);
+    }
+  }
+  put('world/tiles', out);
+}
+putWorld('world/cliff', tx.drawCliffTexture('#b0aaa0'), 7);
+putWorld('world/water', tx.drawWater(0), 0);
 put('world/water_normal', makeWaterNormalMap().image as HTMLCanvasElement);
 for (let v = 0; v < 4; v++) {
   const h = tx.buildHouseTextures(v);
-  put('world/wall_door_' + v, h.wallDoor.image as HTMLCanvasElement);
-  put('world/wall_window_' + v, h.wallWindow.image as HTMLCanvasElement);
-  put('world/roof_' + v, h.roof.image as HTMLCanvasElement);
+  putWorld('world/wall_door_' + v, h.wallDoor.image as HTMLCanvasElement, 4);
+  putWorld('world/wall_window_' + v, h.wallWindow.image as HTMLCanvasElement, 4);
+  putWorld('world/roof_' + v, h.roof.image as HTMLCanvasElement, 5);
 }
 // Vegetation & Objekte
-put('props/tree0', tx.drawTree(0));
-put('props/tree1', tx.drawTree(1));
-put('props/pine', tx.drawPine(false));
-put('props/snowpine', tx.drawPine(true));
-put('props/deadtree', tx.drawDeadTree());
-put('props/bush', tx.drawBush());
-put('props/rock', tx.drawRock(false));
-put('props/bigrock', tx.drawRock(true));
-put('props/ashrock', tx.drawRock(false, '#4e464c'));
-put('props/tallgrass', tx.drawTallGrass());
-put('props/reed', tx.drawTallGrass('#a8a850'));
-put('props/flower', tx.drawFlower(0));
-put('props/crystal', tx.drawCrystal('#8a6af0'));
-put('props/icecrystal', tx.drawCrystal('#6ac8f0'));
-put('props/stump', tx.drawStump());
-put('props/sign', tx.drawSign());
-put('props/fence', tx.drawFence());
+putProp('props/tree0', tx.drawTree(0));
+putProp('props/tree1', tx.drawTree(1));
+putProp('props/pine', tx.drawPine(false));
+putProp('props/snowpine', tx.drawPine(true));
+putProp('props/deadtree', tx.drawDeadTree());
+putProp('props/bush', tx.drawBush());
+putProp('props/rock', tx.drawRock(false));
+putProp('props/bigrock', tx.drawRock(true));
+putProp('props/ashrock', tx.drawRock(false, '#4e464c'));
+putProp('props/tallgrass', tx.drawTallGrass());
+putProp('props/reed', tx.drawTallGrass('#a8a850'));
+putProp('props/flower', tx.drawFlower(0));
+putProp('props/crystal', tx.drawCrystal('#8a6af0'));
+putProp('props/icecrystal', tx.drawCrystal('#6ac8f0'));
+putProp('props/stump', tx.drawStump());
+putProp('props/sign', tx.drawSign());
+putProp('props/fence', tx.drawFence());
 put('objects/well0', tx.drawWell(0));
 put('objects/well1', tx.drawWell(1));
 put('objects/campfire0', tx.drawCampfire(0));

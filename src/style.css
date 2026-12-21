@@ -156,3 +156,9 @@ img.px, .px { image-rendering: pixelated; }
 #touch .bt { right: 16px; bottom: 130px; width: 50px; height: 50px; font-size: 10px; }
 #touch .bm { right: 14px; top: 10px; width: 44px; height: 44px; font-size: 10px; }
 #touch .bs { right: 76px; bottom: 96px; width: 46px; height: 46px; font-size: 9px; }
+
+/* Lichtschein: weiche Sonnenstrahlen über der Szene */
+#rays { position: absolute; inset: -25%; pointer-events: none; mix-blend-mode: screen; opacity: .13; filter: blur(18px);
+  background: repeating-linear-gradient(118deg, rgba(255,238,196,0) 0 5%, rgba(255,238,196,.6) 8.5%, rgba(255,238,196,0) 12.5% 21%);
+  animation: rays 22s ease-in-out infinite alternate; }
+@keyframes rays { from { transform: translateX(-3.5%); } to { transform: translateX(3.5%); } }

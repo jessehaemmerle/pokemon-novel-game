@@ -19,7 +19,7 @@ npm run bake     # Grafik-Dateien neu exportieren (nur nötig, wenn man die Zeic
 
 | Wunsch | Umsetzung |
 | --- | --- |
-| 2.5D | 3D-Kachelwelt (Three.js) mit Pixel-Sprites als Billboards im „HD-2D"-Stil: Sonnenlicht mit Echtzeit-Schatten, Bloom, Tiefenunschärfe, glänzendes Wasser, Wind im Gras, Schwebeteilchen. Im Menü lässt sich „Grafik: niedrig" wählen (oder `?q=low`) |
+| 2.5D | 3D-Kachelwelt (Three.js) mit Pixel-Sprites als Billboards im „HD-2D"-Stil: pixelscharfe Figuren vor weich gefilterten, höher aufgelösten Umgebungstexturen (wie in der 64-Bit-Ära), Sonnenlicht mit Echtzeit-Schatten, warme Lichtquellen, Bloom, Tiefenunschärfe, Lichtschein, glänzendes Wasser, Wind im Gras, Schwebeteilchen. Im Menü lässt sich „Grafik: niedrig" wählen (oder `?q=low`) |
 | Wesen aus verschiedenen Regionen | Jede Art hat eine Herkunft (Valmora, Skjorn, Azhar, Mirako, Brennmark, „Jenseits des Risses") – die Risse sind der Kern der Geschichte. Dazu Regionalformen |
 | Freilaufende Wesen | Runlinge laufen sichtbar durch die Welt: scheu, ruhig, neugierig oder aggressiv; Alpha-Exemplare; hohes Gras und Schleichen verbergen dich |
 | Attacken, die mit der Welt interagieren | Kämpfe finden direkt in der Oberwelt statt. Feuer brennt Wiesen nieder (bleibt verbrannt), Wasser hinterlässt Pfützen (Blitz ×1,5), Frost macht Glatteis, Flora überwuchert, Erde hinterlässt Geröll; Bäume fangen Feuer oder werfen Beeren ab, Felsen zerbersten |
