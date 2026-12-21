@@ -1,0 +1,214 @@
+const startNew = async ({ press, wait, ev }) => {
+  await wait(500);
+  await ev(() => { window.__game.ui.fast = true; });
+  await press('Enter');
+  await wait(1800);
+  for (let i = 0; i < 4; i++) { await press('Enter'); await wait(150); }
+};
+module.exports = {
+  title: async ({ shot, wait }) => { await wait(1200); await shot('title'); },
+  start: async (c) => {
+    await startNew(c);
+    await c.wait(600);
+    await c.shot('start');
+    console.log(await c.ev(() => ({ mode: window.__game.game.mode, x: window.__game.game.player.x, z: window.__game.game.player.z, roamers: window.__game.overworld.roamers.length, frames: window.__game.game.frames })));
+  },
+};
+module.exports.startNew = startNew;
+const tp = (c, x, z) => c.ev(([x, z]) => window.__game.overworld.teleportPlayer(x, z), [x, z]);
+const spam = async (c, key, n, ms = 120) => { for (let i = 0; i < n; i++) { await c.press(key); await c.wait(ms); } };
+const state = (c) => c.ev(() => { const g = window.__game.game; return { mode: g.mode, busy: window.__game.ui.busy, flags: g.state.flags, quests: g.state.quests, party: g.state.party.map((m) => m.species + ':' + m.level + ':' + m.hp), items: g.state.items, x: +g.player.x.toFixed(1), z: +g.player.z.toFixed(1) }; });
+module.exports.tp = tp; module.exports.spam = spam; module.exports.state = state;
+module.exports.maren = async (c) => {
+  await startNew(c);
+  await tp(c, 22.5, 78.9);
+  await c.wait(300);
+  await c.press('KeyW', 80);
+  await c.wait(200);
+  await c.shot('maren0');
+  await c.press('KeyE');
+  await spam(c, 'Enter', 6);
+  await c.wait(400);
+  await c.shot('starter');
+  await c.press('ArrowLeft');
+  await c.press('Enter');
+  await c.wait(300);
+  await c.press('Enter'); // Ja
+  await spam(c, 'Enter', 14);
+  await c.wait(500);
+  await c.shot('maren1');
+  console.log(await state(c));
+};
+module.exports.aim = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); window.__game.game.state.defeatedTrainers.push('t_mia', 't_tomte'); });
+  // nächstes wildes Wesen in den Wiesen suchen und 5 Felder südlich davon hinstellen
+  const r = await c.ev(() => {
+    const ow = window.__game.overworld; const g = window.__game.game;
+    const rs = ow.roamers.filter((r) => r.zone === 2 && !r.special && r.actor.z < 82 && r.actor.z > 68 && r.actor.x > 44 && r.actor.x < 64);
+    const r = rs[0];
+    r.state = 'idle'; r.timer = 999; r.cooldown = 999; r.actor.facing = -Math.PI / 2;
+    const [x, z] = g.world.findFree(r.actor.x, r.actor.z + 4);
+    ow.teleportPlayer(x, z);
+    g.player.facing = -Math.PI / 2;
+    return { sp: r.mon.species, lv: r.mon.level, rx: r.actor.x, rz: r.actor.z, x, z };
+  });
+  console.log(r);
+  await c.wait(500);
+  await c.shot('meadow');
+  await c.press('KeyF');
+  await c.wait(900);
+  await c.shot('aim1');
+  await c.page.keyboard.down('Space');
+  for (let i = 0; i < 40; i++) { await c.wait(25); if (await c.ev(() => document.querySelector('#aim .ret').classList.contains('lock'))) break; }
+  await c.page.keyboard.up('Space');
+  await c.shot('aim2');
+  await c.wait(600);
+  await c.shot('aim3');
+  await c.wait(1300);
+  await c.shot('aim4');
+  await c.wait(2500);
+  await c.shot('aim5');
+  await spam(c, 'Enter', 3, 300);
+  console.log(await state(c));
+};
+module.exports.pond = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); window.__game.game.state.defeatedTrainers.push('t_mia', 't_tomte'); });
+  await tp(c, 56.5, 80.5);
+  await c.wait(600);
+  await c.shot('pond');
+};
+module.exports.battle = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 7); window.__game.game.state.defeatedTrainers.push('t_mia', 't_tomte'); });
+  await c.ev(() => {
+    const ow = window.__game.overworld; const g = window.__game.game;
+    const rs = ow.roamers.filter((r) => r.zone === 2 && !r.special && r.actor.z < 82 && r.actor.z > 68 && r.actor.x > 44 && r.actor.x < 64);
+    const r = rs[0];
+    const [x, z] = g.world.findFree(r.actor.x - 5, r.actor.z + 1);
+    ow.teleportPlayer(x, z);
+    g.run(() => ow.wildBattle(r, false));
+  });
+  await c.wait(3500);
+  await c.shot('battle1');
+  await c.press('Enter'); // Angriff
+  await c.wait(300);
+  await c.press('ArrowRight'); await c.wait(100); await c.press('ArrowDown'); await c.wait(150);
+  await c.shot('battle2');
+  // Funkenflug wählen (3. Attacke bei St. 7: kratzhieb, bruellen, funkenflug)
+  await c.ev(() => { window.__game.ui.fast = false; });
+  await c.press('ArrowUp'); await c.wait(100); await c.press('ArrowLeft'); await c.wait(100); await c.press('ArrowDown'); await c.wait(100);
+  await c.press('Enter');
+  await c.wait(1500);
+  await c.shot('battle3');
+  await c.wait(900);
+  await c.shot('battle4');
+  await c.wait(2500);
+  await c.shot('battle5');
+  await c.ev(() => { window.__game.ui.fast = true; });
+  await c.wait(4000);
+  await c.shot('battle6');
+  console.log(await c.ev(() => { const g = window.__game.game; return { mode: g.mode, party: g.state.party.map((m) => m.species + ':' + m.level + ':' + m.hp) }; }));
+};
+module.exports.pond2 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 80.5);
+  await c.ev(() => { window.__game.game.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) o.visible = false; }); });
+  await c.wait(600);
+  await c.shot('pond2');
+};
+module.exports.pond3 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 80.5);
+  await c.wait(400);
+  const info = await c.ev(() => {
+    const g = window.__game.game; let w;
+    g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) w = o; });
+    const m = w.material;
+    return { off: [m.map.offset.x, m.map.offset.y], rep: [m.map.repeat.x, m.map.repeat.y], wrap: [m.map.wrapS, m.map.wrapT], ver: m.map.version, mag: m.map.magFilter, min: m.map.minFilter, cs: m.map.colorSpace, flipY: m.map.flipY, pos: Array.from(w.geometry.attributes.position.array.slice(0, 9)), imgData: Array.from(m.map.image.getContext('2d').getImageData(0, 0, 4, 1).data) };
+  });
+  console.log(JSON.stringify(info));
+};
+module.exports.pond4 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 81.5);
+  await c.wait(400);
+  const px = async (label) => {
+    await c.wait(250);
+    const buf = await c.page.screenshot({ clip: { x: 600, y: 640, width: 2, height: 2 } });
+    require('fs').writeFileSync(`tools/out/px_${label}.png`, buf);
+    const col = await c.ev(() => { const g = window.__game.game; const gl = g.renderer.getContext(); g.renderer.render(g.scene, g.camera); const p = new Uint8Array(4); gl.readPixels(300, 40, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return Array.from(p); });
+    console.log(label, col);
+  };
+  await px('default');
+  await c.ev(() => { const g = window.__game.game; g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) window.__w = o; }); window.__w.material.color.set(0xff0000); });
+  await px('red');
+  await c.ev(() => { window.__w.material.color.set(0xffffff); window.__w.material.fog = false; window.__w.material.needsUpdate = true; });
+  await px('nofog');
+  await c.ev(() => { console.log('fog', JSON.stringify({ near: window.__game.game.scene.fog.near, far: window.__game.game.scene.fog.far, c: window.__game.game.scene.fog.color.getHexString() })); });
+};
+module.exports.pond5 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 81.5);
+  await c.wait(400);
+  const crop = async (label) => { await c.wait(300); await c.page.screenshot({ path: `tools/out/pond_${label}.png`, clip: { x: 300, y: 380, width: 640, height: 300 } }); };
+  await c.ev(() => { const g = window.__game.game; g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) window.__w = o; }); window.__w.material.color.set(0xff0000); });
+  await crop('red');
+  await c.ev(() => { window.__w.material.color.set(0xffffff); window.__w.material.transparent = false; window.__w.material.opacity = 1; window.__w.material.needsUpdate = true; });
+  await crop('opaque');
+};
+module.exports.pond6 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 81.5);
+  await c.wait(400);
+  for (let i = 0; i < 6; i++) {
+    await c.wait(130);
+    await c.page.screenshot({ path: `tools/out/pw_${i}.png`, clip: { x: 600, y: 600, width: 8, height: 8 } });
+    const info = await c.ev(() => { const g = window.__game.game; let w; g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) w = o; }); const im = w.material.map.image; return { t: +(g.time * 1.6 % 2).toFixed(2), px: Array.from(im.getContext('2d').getImageData(5, 5, 1, 1).data), tint: getComputedStyle(document.getElementById('tint')).backgroundColor, flash: getComputedStyle(document.getElementById('flash')).opacity }; });
+    console.log(i, JSON.stringify(info));
+  }
+};
+module.exports.pond7 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 81.5);
+  await c.wait(400);
+  const probe = async (label, fn) => {
+    await c.ev(fn);
+    await c.wait(200);
+    await c.page.screenshot({ path: `tools/out/pw_${label}.png`, clip: { x: 600, y: 600, width: 8, height: 8 } });
+  };
+  const pre = () => { const g = window.__game.game; g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) window.__w = o; }); };
+  await c.ev(pre);
+  await probe('a_default', () => {});
+  await probe('b_grey', () => { window.__w.material.color.set(0x808080); });
+  await probe('c_white', () => { window.__w.material.color.set(0xffffff); });
+  await probe('d_op1', () => { window.__w.material.opacity = 0.999; });
+  await probe('e_op05', () => { window.__w.material.opacity = 0.5; });
+  await probe('f_order0', () => { window.__w.material.opacity = 0.86; window.__w.renderOrder = 0; });
+  await probe('g_notint', () => { document.getElementById('tint').style.display = 'none'; });
+  await probe('h_noui', () => { document.getElementById('ui').style.display = 'none'; });
+};
+module.exports.pond8 = async (c) => {
+  await startNew(c);
+  await c.ev(() => { window.__game.debugStart('zuendel', 5); });
+  await tp(c, 56.5, 81.5);
+  await c.wait(400);
+  const probe = async (label, fn) => {
+    await c.ev(fn);
+    await c.wait(200);
+    await c.page.screenshot({ path: `tools/out/pw_${label}.png`, clip: { x: 600, y: 600, width: 8, height: 8 } });
+  };
+  await c.ev(() => { const g = window.__game.game; g.view.group.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.opacity < 1) window.__w = o; }); });
+  await probe('a_default', () => {});
+  await probe('b_needsUpdate', () => { window.__w.material.needsUpdate = true; });
+  await probe('c_depthWriteOff', () => { window.__w.material.depthWrite = false; });
+  await probe('d_fogoff', () => { window.__w.material.fog = false; window.__w.material.needsUpdate = true; });
+  console.log(await c.ev(() => { const g = window.__game.game; const f = g.scene.fog; return { fogColor: f.color.getHexString(), near: f.near, far: f.far, bg: g.scene.background.getHexString(), camPos: g.camera.position.toArray(), wpos: window.__w.position.toArray(), bs: window.__w.geometry.boundingSphere && window.__w.geometry.boundingSphere.radius }; }));
+};
