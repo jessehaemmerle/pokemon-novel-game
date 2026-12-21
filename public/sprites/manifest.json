@@ -1,0 +1,414 @@
+{
+ "cc_adder": {
+  "file": "cc0/adder.png",
+  "flip": true
+ },
+ "cc_anaconda": {
+  "file": "cc0/anaconda.png",
+  "flip": true
+ },
+ "cc_ball_python": {
+  "file": "cc0/ball_python.png",
+  "flip": true
+ },
+ "cc_basilisk": {
+  "file": "cc0/basilisk.png",
+  "flip": true
+ },
+ "cc_bat": {
+  "file": "cc0/bat.png",
+  "flip": true
+ },
+ "cc_black_bear": {
+  "file": "cc0/black_bear.png",
+  "flip": true
+ },
+ "cc_black_mamba": {
+  "file": "cc0/black_mamba.png",
+  "flip": true
+ },
+ "cc_blink_frog": {
+  "file": "cc0/blink_frog.png",
+  "flip": true
+ },
+ "cc_boulder_beetle": {
+  "file": "cc0/boulder_beetle.png",
+  "flip": true
+ },
+ "cc_butterfly": {
+  "file": "cc0/butterfly.png",
+  "flip": true
+ },
+ "cc_catoblepas": {
+  "file": "cc0/catoblepas.png",
+  "flip": true
+ },
+ "cc_caustic_shrike": {
+  "file": "cc0/caustic_shrike.png",
+  "flip": true
+ },
+ "cc_death_yak": {
+  "file": "cc0/death_yak.png",
+  "flip": true
+ },
+ "cc_elephant": {
+  "file": "cc0/elephant.png",
+  "flip": true
+ },
+ "cc_elephant_dire": {
+  "file": "cc0/elephant_dire.png",
+  "flip": true
+ },
+ "cc_emperor_scorpion": {
+  "file": "cc0/emperor_scorpion.png",
+  "flip": true
+ },
+ "cc_fire_bat": {
+  "file": "cc0/fire_bat.png",
+  "flip": true
+ },
+ "cc_fire_crab": {
+  "file": "cc0/fire_crab.png",
+  "flip": true
+ },
+ "cc_ghost_moth": {
+  "file": "cc0/ghost_moth.png",
+  "flip": true
+ },
+ "cc_giant_cockroach": {
+  "file": "cc0/giant_cockroach.png",
+  "flip": true
+ },
+ "cc_giant_frog": {
+  "file": "cc0/giant_frog.png",
+  "flip": true
+ },
+ "cc_giant_leech": {
+  "file": "cc0/giant_leech.png",
+  "flip": true
+ },
+ "cc_giant_newt": {
+  "file": "cc0/giant_newt.png",
+  "flip": true
+ },
+ "cc_hell_hog": {
+  "file": "cc0/hell_hog.png",
+  "flip": true
+ },
+ "cc_hell_hound": {
+  "file": "cc0/hell_hound.png",
+  "flip": true
+ },
+ "cc_hog": {
+  "file": "cc0/hog.png",
+  "flip": true
+ },
+ "cc_holy_swine": {
+  "file": "cc0/holy_swine.png",
+  "flip": true
+ },
+ "cc_hound": {
+  "file": "cc0/hound.png",
+  "flip": true
+ },
+ "cc_ice_beast": {
+  "file": "cc0/ice_beast.png",
+  "flip": true
+ },
+ "cc_iguana": {
+  "file": "cc0/iguana.png",
+  "flip": true
+ },
+ "cc_jackal": {
+  "file": "cc0/jackal.png",
+  "flip": true
+ },
+ "cc_jumping_spider": {
+  "file": "cc0/jumping_spider.png",
+  "flip": true
+ },
+ "cc_killer_bee": {
+  "file": "cc0/killer_bee.png",
+  "flip": true
+ },
+ "cc_mana_viper": {
+  "file": "cc0/mana_viper.png",
+  "flip": true
+ },
+ "cc_moth_of_wrath": {
+  "file": "cc0/moth_of_wrath.png",
+  "flip": true
+ },
+ "cc_orb_spider": {
+  "file": "cc0/orb_spider.png",
+  "flip": true
+ },
+ "cc_polar_bear": {
+  "file": "cc0/polar_bear.png",
+  "flip": true
+ },
+ "cc_queen_ant": {
+  "file": "cc0/queen_ant.png",
+  "flip": true
+ },
+ "cc_queen_bee": {
+  "file": "cc0/queen_bee.png",
+  "flip": true
+ },
+ "cc_quokka": {
+  "file": "cc0/quokka.png",
+  "flip": true
+ },
+ "cc_raiju": {
+  "file": "cc0/raiju.png",
+  "flip": true
+ },
+ "cc_red_wasp": {
+  "file": "cc0/red_wasp.png",
+  "flip": true
+ },
+ "cc_redback": {
+  "file": "cc0/redback.png",
+  "flip": true
+ },
+ "cc_scorpion": {
+  "file": "cc0/scorpion.png",
+  "flip": true
+ },
+ "cc_sea_snake": {
+  "file": "cc0/sea_snake.png",
+  "flip": true
+ },
+ "cc_shock_serpent": {
+  "file": "cc0/shock_serpent.png",
+  "flip": true
+ },
+ "cc_snapping_turtle": {
+  "file": "cc0/snapping_turtle.png",
+  "flip": true
+ },
+ "cc_alligator_snapping_turtle": {
+  "file": "cc0/alligator_snapping_turtle.png",
+  "flip": true
+ },
+ "cc_soldier_ant": {
+  "file": "cc0/soldier_ant.png",
+  "flip": true
+ },
+ "cc_worker_ant": {
+  "file": "cc0/worker_ant.png",
+  "flip": true
+ },
+ "cc_spider": {
+  "file": "cc0/spider.png",
+  "flip": true
+ },
+ "cc_wolf_spider": {
+  "file": "cc0/wolf_spider.png",
+  "flip": true
+ },
+ "cc_tarantella": {
+  "file": "cc0/tarantella.png",
+  "flip": true
+ },
+ "cc_trapdoor_spider": {
+  "file": "cc0/trapdoor_spider.png",
+  "flip": true
+ },
+ "cc_spiny_frog": {
+  "file": "cc0/spiny_frog.png",
+  "flip": true
+ },
+ "cc_vampire_mosquito": {
+  "file": "cc0/vampire_mosquito.png",
+  "flip": true
+ },
+ "cc_water_moccasin": {
+  "file": "cc0/water_moccasin.png",
+  "flip": true
+ },
+ "cc_wolf": {
+  "file": "cc0/wolf.png",
+  "flip": true
+ },
+ "cc_worm": {
+  "file": "cc0/worm.png",
+  "flip": true
+ },
+ "cc_yak": {
+  "file": "cc0/yak.png",
+  "flip": true
+ },
+ "cc_yellow_wasp": {
+  "file": "cc0/yellow_wasp.png",
+  "flip": true
+ },
+ "cc_air_elemental": {
+  "file": "cc0/air_elemental.png",
+  "flip": true
+ },
+ "cc_earth_elemental": {
+  "file": "cc0/earth_elemental.png",
+  "flip": true
+ },
+ "cc_fire_elemental": {
+  "file": "cc0/fire_elemental.png",
+  "flip": true
+ },
+ "cc_water_elemental": {
+  "file": "cc0/water_elemental.png",
+  "flip": true
+ },
+ "cc_iron_elemental": {
+  "file": "cc0/iron_elemental.png",
+  "flip": true
+ },
+ "cc_ball_lightning": {
+  "file": "cc0/ball_lightning.png",
+  "flip": true
+ },
+ "cc_crystal_guardian": {
+  "file": "cc0/crystal_guardian.png",
+  "flip": true
+ },
+ "cc_electric_golem": {
+  "file": "cc0/electric_golem.png",
+  "flip": true
+ },
+ "cc_iron_golem": {
+  "file": "cc0/iron_golem.png",
+  "flip": true
+ },
+ "cc_insubstantial_wisp": {
+  "file": "cc0/insubstantial_wisp.png",
+  "flip": true
+ },
+ "cc_fire_vortex1": {
+  "file": "cc0/fire_vortex1.png",
+  "flip": true
+ },
+ "cc_twister1": {
+  "file": "cc0/twister1.png",
+  "flip": true
+ },
+ "cc_maelstrom1": {
+  "file": "cc0/maelstrom1.png",
+  "flip": true
+ },
+ "cc_spatial_vortex1": {
+  "file": "cc0/spatial_vortex1.png",
+  "flip": true
+ },
+ "cc_orb_of_fire": {
+  "file": "cc0/orb_of_fire.png",
+  "flip": true
+ },
+ "cc_wyvern": {
+  "file": "cc0/wyvern.png",
+  "flip": true
+ },
+ "cc_swamp_dragon": {
+  "file": "cc0/swamp_dragon.png",
+  "flip": true
+ },
+ "cc_ice_dragon": {
+  "file": "cc0/ice_dragon.png",
+  "flip": true
+ },
+ "cc_storm_dragon": {
+  "file": "cc0/storm_dragon.png",
+  "flip": true
+ },
+ "cc_shadow_dragon": {
+  "file": "cc0/shadow_dragon.png",
+  "flip": true
+ },
+ "cc_golden_dragon": {
+  "file": "cc0/golden_dragon.png",
+  "flip": true
+ },
+ "cc_quicksilver_dragon": {
+  "file": "cc0/quicksilver_dragon.png",
+  "flip": true
+ },
+ "cc_hydra3": {
+  "file": "cc0/hydra3.png",
+  "flip": true
+ },
+ "cc_wandering_mushroom": {
+  "file": "cc0/wandering_mushroom.png",
+  "flip": true
+ },
+ "cc_deathcap": {
+  "file": "cc0/deathcap.png",
+  "flip": true
+ },
+ "cc_treant": {
+  "file": "cc0/treant.png",
+  "flip": true
+ },
+ "cc_thorn_hunter": {
+  "file": "cc0/thorn_hunter.png",
+  "flip": true
+ },
+ "cc_briar_patch": {
+  "file": "cc0/briar_patch.png",
+  "flip": true
+ },
+ "cc_electric_eel": {
+  "file": "cc0/electric_eel.png",
+  "flip": true
+ },
+ "cc_shark": {
+  "file": "cc0/shark.png",
+  "flip": true
+ },
+ "cc_lava_snake": {
+  "file": "cc0/lava_snake.png",
+  "flip": true
+ },
+ "cc_swamp_worm": {
+  "file": "cc0/swamp_worm.png",
+  "flip": true
+ },
+ "cc_jelly": {
+  "file": "cc0/jelly.png",
+  "flip": true
+ },
+ "cc_ooze": {
+  "file": "cc0/ooze.png",
+  "flip": true
+ },
+ "cc_azure_jelly": {
+  "file": "cc0/azure_jelly.png",
+  "flip": true
+ },
+ "cc_giant_eyeball": {
+  "file": "cc0/giant_eyeball.png",
+  "flip": true
+ },
+ "cc_shining_eye": {
+  "file": "cc0/shining_eye.png",
+  "flip": true
+ },
+ "cc_golden_eye": {
+  "file": "cc0/golden_eye.png",
+  "flip": true
+ },
+ "cc_griffon": {
+  "file": "cc0/griffon.png",
+  "flip": true
+ },
+ "cc_hippogriff": {
+  "file": "cc0/hippogriff.png",
+  "flip": true
+ },
+ "cc_manticore": {
+  "file": "cc0/manticore.png",
+  "flip": true
+ },
+ "cc_guardian_serpent": {
+  "file": "cc0/guardian_serpent.png",
+  "flip": true
+ }
+}
