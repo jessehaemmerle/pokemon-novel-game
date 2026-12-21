@@ -78,7 +78,7 @@ const ORIGIN: Record<Element, RegionId[]> = {
 };
 
 // Attacken je Element, nach Stärke geordnet: [schwach, mittel, stark, Status]
-const EL_MOVES: Record<Element, [string, string, string, string]> = {
+export const EL_MOVES: Record<Element, [string, string, string, string]> = {
   wild: ['rempler', 'kratzhieb', 'wuchtschlag', 'bruellen'],
   flora: ['blattschnitt', 'rankenhieb', 'wurzelgriff', 'schlafspore'],
   glut: ['funkenflug', 'flammenstoss', 'glutwalze', 'aschewolke'],
@@ -131,7 +131,7 @@ function pickW<T extends string>(r: () => number, w: Partial<Record<T, number>>)
 }
 const pick = <T>(r: () => number, a: readonly T[]): T => a[Math.floor(r() * a.length)];
 
-function makeStats(r: () => number, total: number): Stats {
+export function makeStats(r: () => number, total: number): Stats {
   const w = [0.7 + r(), 0.6 + r(), 0.6 + r(), 0.6 + r(), 0.5 + r()];
   const sum = w.reduce((a, b) => a + b, 0);
   const v = w.map((x) => Math.max(28, Math.round((x / sum) * total)));

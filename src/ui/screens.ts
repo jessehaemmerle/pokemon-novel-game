@@ -356,7 +356,7 @@ export async function titleScreen(): Promise<'new' | 'continue'> {
   const t = el('div', '', ui.root);
   t.id = 'title';
   t.style.display = 'flex';
-  t.innerHTML = '<h1>Runlinge</h1><h2>CHRONIKEN VON VALMORA</h2><div class="foot">Ein eigenständiges 2.5D-Monster-Abenteuer · Alle Grafiken, Kreaturen und Melodien prozedural erzeugt<br>Steuerung: WASD/Pfeile · E/Enter Aktion · F Zielwurf · R Wurfobjekt · Umschalt Schleichen · Tab Menü</div>';
+  t.innerHTML = '<h1>Runlinge</h1><h2>CHRONIKEN VON VALMORA</h2><div class="foot">Ein eigenständiges 2.5D-Monster-Abenteuer · eigene, prozedural erzeugte Grafik und Musik · plus CC0-Sprites<br>Steuerung: WASD/Pfeile · E/Enter Aktion · F Zielwurf · R Wurfobjekt · Umschalt Schleichen · Tab Menü</div>';
   const save = hasSave();
   const c = await ui.menu([{ label: 'Neues Spiel' }, { label: 'Fortsetzen', disabled: !save }], { parent: t, cancel: false, start: save ? 1 : 0 });
   t.remove();
@@ -371,7 +371,7 @@ export async function creditsScreen(): Promise<void> {
     '<h1>Runlinge</h1><div>Chroniken von Valmora</div><br>' +
     '<div>Die Risse sind still. Valmora ist ein wenig größer geworden.</div><br>' +
     `<div>Gebundene Arten: ${game.state.caught.length} / ${SPECIES_LIST.length}<br>Spielzeit: ${Math.floor(game.state.playtime / 60)} Minuten</div><br>` +
-    '<div style="opacity:.8">Welt, Kreaturen, Sprites, Musik: vollständig prozedural im Code erzeugt.<br>Danke fürs Spielen!</div><br><div class="keys" style="position:static"><kbd>E</kbd> weiter</div>';
+    '<div style="opacity:.8">Welt, Musik und die meisten Kreaturen: prozedural im Code erzeugt.<br>Zusätzliche Kreaturen-Sprites: CC0-Kacheln des Projekts Dungeon Crawl Stone Soup.<br>Danke fürs Spielen!</div><br><div class="keys" style="position:static"><kbd>E</kbd> weiter</div>';
   audio.music('title');
   await new Promise<void>((resolve) => {
     let t = 0;

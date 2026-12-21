@@ -1,8 +1,9 @@
 # Runlinge – Chroniken von Valmora
 
 Ein eigenständiges 2.5D-Monster-Sammel-Abenteuer im Browser. Eigene Region, eigene Geschichte,
-**über 500 eigene Kreaturen („Runlinge")** – alle Grafiken, Kreaturen und Melodien entstehen
-prozedural im Code. Es werden keine fremden Marken, Figuren oder Sprites verwendet.
+**über 600 Kreaturen („Runlinge")**. Welt, Figuren, Musik und 512 Kreaturen entstehen prozedural
+im Code; 103 weitere Arten nutzen frei lizenzierte **CC0-Sprites** (siehe unten). Es werden keine
+geschützten Marken, Figuren oder gerippten Sprites verwendet.
 
 ## Starten
 
@@ -40,6 +41,13 @@ npm test         # Unit-Tests (Kampflogik, Daten, Welt, 500+ Arten)
 
 Auf Touch-Geräten erscheinen ein Steuerkreuz und Knöpfe. Gespeichert wird an Brunnen/Rastfeuern
 und im Menü (localStorage).
+
+## CC0-Sprites
+
+103 Arten (IDs `cc_*`, definiert in `src/data/cc0.ts`) verwenden Monster-Kacheln aus dem kuratierten
+CC0-Export des Open-Source-Projekts *Dungeon Crawl Stone Soup* (`crawl/tiles`, Release Nov-2015).
+Quelle, Lizenz und Dateiliste: [`public/sprites/cc0/LICENSE.md`](public/sprites/cc0/LICENSE.md).
+Fehlt eine PNG-Datei, zeichnet der Generator ersatzweise ein eigenes Sprite.
 
 ## Eigene Sprites einbinden
 

@@ -1,4 +1,5 @@
 import type { Element, RegionId } from './elements';
+import { cc0Species } from './cc0';
 import { generateSpecies } from './gen';
 
 export interface Stats {
@@ -244,8 +245,11 @@ const list: SpeciesDef[] = [
 export const HANDMADE_COUNT = list.length;
 const generated = generateSpecies(new Set(list.map((s) => s.name)));
 list.push(...generated.list);
-/** Zusätzliche Lebensräume der generierten Arten je Zone. */
+const cc0 = cc0Species();
+list.push(...cc0.list);
+/** Zusätzliche Lebensräume der generierten und CC0-Arten je Zone. */
 export const GEN_SPAWNS: Record<number, [string, number][]> = generated.spawns;
+for (const [zone, entries] of Object.entries(cc0.spawns)) (GEN_SPAWNS[Number(zone)] ??= []).push(...entries);
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));
 export const SPECIES_LIST = list;

@@ -416,3 +416,18 @@ module.exports.dex = async (c) => {
   for (let i = 0; i < 9; i++) await c.press('ArrowDown', 30);
   await c.wait(300); await c.shot('gen_dex');
 };
+module.exports.cc0 = async (c) => {
+  await startNew(c);
+  const info = await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 12);
+    g.state.defeatedTrainers.push('t_mia', 't_tomte');
+    const ids = ['cc_wolf', 'cc_fire_elemental', 'cc_ice_dragon', 'cc_giant_frog', 'cc_hippogriff', 'cc_wandering_mushroom', 'cc_quokka'];
+    ids.forEach((id, i) => { const r = G.overworld.addRoamer(G.makeMon(id, 8), 49 + i * 1.8, 80.5, 2); r.state = 'stun'; r.timer = 9999; r.actor.facing = i % 2 ? 0 : Math.PI; });
+    for (const id of ids) G.addMon(g.state, G.makeMon(id, 9));
+    G.overworld.teleportPlayer(54.5, 84);
+    return { total: Object.keys(G.overworld).length, size: ids.map((id) => g.state.party.length) .length };
+  });
+  await c.wait(900); await c.shot('cc0_world');
+  await c.press('Tab'); await c.wait(200); await c.press('Enter'); await c.wait(300); await c.press('ArrowDown'); await c.press('ArrowDown'); await c.wait(200); await c.shot('cc0_party');
+};

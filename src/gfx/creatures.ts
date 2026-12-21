@@ -1111,18 +1111,20 @@ export function setCreatureOverride(id: string, frames: PC[]): void {
 }
 
 /**
- * Lädt optionale Sprite-Überschreibungen: sprites/manifest.json = { "<art-id>": "datei.png", … }.
+ * Lädt Sprite-Dateien: sprites/manifest.json = { "<art-id>": "datei.png" | { file, flip } , … }.
  * Ein PNG enthält 1 oder 2 Frames nebeneinander (quadratisch), Blick nach rechts.
  */
 export async function loadSpriteOverrides(base = './sprites/'): Promise<number> {
   try {
     const res = await fetch(base + 'manifest.json');
     if (!res.ok) return 0;
-    const manifest = (await res.json()) as Record<string, string>;
+    const manifest = (await res.json()) as Record<string, string | { file: string; flip?: boolean }>;
     let n = 0;
     await Promise.all(
-      Object.entries(manifest).map(async ([id, file]) => {
+      Object.entries(manifest).map(async ([id, entry]) => {
         try {
+          const file = typeof entry === 'string' ? entry : entry.file;
+          const flip = typeof entry !== 'string' && !!entry.flip;
           const img = new Image();
           img.src = base + file;
           await img.decode();
@@ -1137,7 +1139,8 @@ export async function loadSpriteOverrides(base = './sprites/'): Promise<number> 
           for (let f = 0; f < 2; f++) {
             const pc = new PC(fw, img.height);
             pc.data.set(ctx.getImageData((f % frames) * fw, 0, fw, img.height).data);
-            out.push(pc);
+            // Sprites, die nach links blicken, werden gespiegelt (das Spiel erwartet Blick nach rechts)
+            out.push(flip ? new PC(fw, img.height).blit(pc, 0, 0, true) : pc);
           }
           setCreatureOverride(id, out);
           n++;
