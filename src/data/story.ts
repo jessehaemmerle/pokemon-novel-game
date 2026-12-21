@@ -723,6 +723,11 @@ async function aethyrEvent(first: boolean): Promise<void> {
   actor.facing = SOUTH;
   actor.squash = 0.01;
   game.addActor(actor);
+  // Kamera zeigt Wächter und Spielfigur gemeinsam
+  game.followCam = false;
+  const cy = game.world.heightAt(riftX, 12.5);
+  game.cam.tLook.set(riftX, cy + 1.6, 12.6);
+  game.cam.tPos.set(riftX, cy + 7.2, 21.5);
   await game.tween(1.0, (t) => (actor.squash = Math.max(0.01, t)));
   markSeen(game.state, 'aethyr');
   if (first) {
@@ -732,6 +737,7 @@ async function aethyrEvent(first: boolean): Promise<void> {
     await ui.talk('Aethyr', 'Du bist zurück. Dann zeig es mir noch einmal.');
   }
   const mon = makeMon('aethyr', 30);
+  game.followCam = true;
   const result = await runBattle({ kind: 'wild', enemies: [mon], foePos: [riftX, riftZ + 0.8], roamerActor: actor, canFlee: false, canCatch: true, music: 'boss', prefix: '', legendary: true });
   if (result === 'lose') {
     game.removeActor(actor);

@@ -212,3 +212,189 @@ module.exports.pond8 = async (c) => {
   await probe('d_fogoff', () => { window.__w.material.fog = false; window.__w.material.needsUpdate = true; });
   console.log(await c.ev(() => { const g = window.__game.game; const f = g.scene.fog; return { fogColor: f.color.getHexString(), near: f.near, far: f.far, bg: g.scene.background.getHexString(), camPos: g.camera.position.toArray(), wpos: window.__w.position.toArray(), bs: window.__w.geometry.boundingSphere && window.__w.geometry.boundingSphere.radius }; }));
 };
+const drive = async (c, cond, timeout = 60000, label = '') => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    if (await c.ev(cond)) return true;
+    await c.press('Enter', 30);
+    await c.wait(30);
+  }
+  console.log('TIMEOUT', label, JSON.stringify(await state(c)));
+  return false;
+};
+const idle = () => window.__game.game.mode === 'explore' && !window.__game.ui.busy;
+module.exports.drive = drive; module.exports.idle = idle;
+module.exports.story = async (c) => {
+  await startNew(c);
+  await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 46);
+    G.addMon(g.state, G.makeMon('wuschel', 40));
+    G.addMon(g.state, G.makeMon('tropfel', 40));
+    g.state.defeatedTrainers.push('t_mia', 't_tomte', 't_ole', 't_spaeher1', 't_runa', 't_spaeher2', 't_nele', 't_ylva');
+    g.state.quests.q1 = 2;
+    for (const m of g.state.party) m.moves = ['wuchtschlag'];
+    g.timeScale = 3;
+  });
+  const talk = async (x, z, label, until) => {
+    await tp(c, x, z);
+    await c.wait(200);
+    await c.press('KeyW', 60);
+    await c.wait(150);
+    await c.press('KeyE');
+    await c.wait(200);
+    const ok = await drive(c, until || idle, 90000, label);
+    console.log(label, ok ? 'ok' : 'FAILED');
+  };
+  // Kapitel 1 abschließen
+  await talk(22.5, 78.9, 'maren', () => !!window.__game.game.state.flags.main1_done && window.__game.game.mode === 'explore' && !window.__game.ui.busy);
+  // Kapitel 2: Handlanger im Wald
+  await tp(c, 92.5, 66.5);
+  await c.wait(400);
+  await c.shot('story_forest');
+  await c.ev(() => window.__game.input.press('up'));
+  await c.wait(900);
+  await c.ev(() => window.__game.input.release('up'));
+  console.log('grunt1', await drive(c, () => !!window.__game.game.state.flags.grunt1_done && window.__game.game.mode === 'explore' && !window.__game.ui.busy, 120000, 'grunt1'));
+  // Talfurt: Ilva
+  await talk(96.5, 40.9, 'ilva1', () => !!window.__game.game.state.flags.main2_done && window.__game.game.mode === 'explore' && !window.__game.ui.busy);
+  await c.shot('story_talfurt');
+  await talk(96.5, 40.9, 'ilva2', () => !!window.__game.game.state.flags.has_siegel && window.__game.game.mode === 'explore' && !window.__game.ui.busy);
+  // Glutkamm: Varn
+  await tp(c, 62.5, 40.5);
+  await c.wait(500);
+  await c.shot('story_glut');
+  await tp(c, 58.5, 33.6);
+  await c.wait(300);
+  console.log('varn', await drive(c, () => !!window.__game.game.state.flags.main4_done && window.__game.game.mode === 'explore' && !window.__game.ui.busy, 150000, 'varn'));
+  // Frostkuppe
+  await tp(c, 48.5, 15.5);
+  await c.wait(500);
+  await c.shot('story_frost');
+  await tp(c, 29.5, 14.5);
+  await c.wait(300);
+  console.log('guard2', await drive(c, () => !!window.__game.game.state.flags.guard2 && window.__game.game.mode === 'explore' && !window.__game.ui.busy, 150000, 'guard2'));
+  // Sternwarte
+  await tp(c, 19.5, 14.5);
+  await c.wait(500);
+  await c.shot('story_sternwarte');
+  await tp(c, 14.5, 16.2);
+  await c.wait(300);
+  await drive(c, () => !!window.__game.game.state.flags.selvar_done, 200000, 'selvar');
+  await c.wait(1500);
+  await c.shot('story_aethyr');
+  console.log('ende', await drive(c, () => !!window.__game.game.state.flags.game_complete && document.getElementById('credits'), 200000, 'aethyr'));
+  await c.wait(500);
+  await c.shot('story_credits');
+  await drive(c, idle, 20000, 'credits');
+  await c.wait(500);
+  await c.shot('story_end');
+  const s = await state(c);
+  console.log(JSON.stringify({ flags: s.flags, quests: s.quests, party: s.party }));
+};
+module.exports.ending = async (c) => {
+  await startNew(c);
+  await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('brandur', 55, ['hasStarter', 'main1_done', 'grunt1_done', 'main2_done', 'has_siegel', 'main4_done', 'guard2', 'selvar_done']);
+    g.state.quests = { q1: 'done', q2: 'done', q3: 'done', q4: 'done', q5: 2 };
+    for (const m of g.state.party) m.moves = ['glutwalze'];
+    g.timeScale = 3;
+  });
+  await tp(c, 14.5, 16.2);
+  await c.wait(1200);
+  await c.shot('end_aethyr');
+  await drive(c, () => window.__game.game.mode === 'battle', 30000, 'aethyr-battle');
+  await c.wait(1500);
+  await c.shot('end_battle');
+  console.log('ende', await drive(c, () => !!window.__game.game.state.flags.game_complete && !!document.getElementById('credits'), 120000, 'aethyr'));
+  await c.wait(600);
+  await c.shot('end_credits');
+  await drive(c, idle, 20000, 'credits');
+  await c.wait(600);
+  await c.shot('end_after');
+  const s = await state(c);
+  console.log(JSON.stringify({ flags: s.flags, quests: s.quests, party: s.party, items: s.items }));
+};
+module.exports.menus = async (c) => {
+  await startNew(c);
+  await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 12, ['hasStarter', 'main1_done', 'grunt1_done', 'main2_done']);
+    for (const sp of ['wuschel', 'pieplo', 'fuenkchen', 'kieselkroete_glut', 'schemel', 'lichtel', 'quellux']) G.addMon(g.state, G.makeMon(sp, 10));
+    g.state.party[1].hp = 5; g.state.party[2].status = 'brand';
+    g.state.quests = { q1: 'done', q2: 'done', q3: 0, sq_herde: 0, sq_kodex: 0 };
+    g.state.money = 1500;
+    g.state.defeatedTrainers.push('t_mia', 't_tomte');
+  });
+  await c.wait(300);
+  await c.press('Tab'); await c.wait(300); await c.shot('menu_pause');
+  await c.press('Enter'); await c.wait(300); await c.press('ArrowDown'); await c.wait(200); await c.shot('menu_party');
+  await c.press('Enter'); await c.wait(200); await c.shot('menu_party2'); await c.press('Escape'); await c.wait(150); await c.press('Escape'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('Enter'); await c.wait(300); await c.shot('menu_box'); await c.press('Escape'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('Enter'); await c.wait(300); await c.shot('menu_bag'); await c.press('Escape'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('Enter'); await c.wait(300); await c.press('ArrowRight'); await c.press('ArrowDown'); await c.wait(200); await c.shot('menu_dex'); await c.press('Escape'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('Enter'); await c.wait(300); await c.shot('menu_quests'); await c.press('Escape'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('ArrowDown'); await c.press('ArrowDown'); await c.press('Enter'); await c.wait(300); await c.shot('menu_help'); await c.press('Escape'); await c.wait(200);
+  await c.press('Escape'); await c.wait(300);
+  // Laden in Talfurt
+  await tp(c, 101, 47.9); await c.wait(300); await c.press('KeyW', 80); await c.wait(200); await c.shot('talfurt_stall');
+  await c.press('KeyE'); await spam(c, 'Enter', 5, 200); await c.wait(300); await c.shot('menu_shop');
+  await c.press('Enter'); await c.wait(200); await c.shot('menu_shop2'); await c.press('Enter'); await c.wait(200); await c.press('Escape'); await c.wait(300);
+  console.log(await state(c));
+};
+module.exports.fire = async (c) => {
+  await startNew(c);
+  await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 9);
+    g.state.party[0].moves = ['funkenflug', 'flammenstoss', 'kratzhieb', 'bruellen'];
+    g.state.defeatedTrainers.push('t_mia', 't_tomte');
+    const ow = G.overworld;
+    // Gegner im hohen Gras
+    const r = ow.roamers.find((r) => r.zone === 2 && !r.special);
+    const spot = [52.5, 67.5];
+    const [x, z] = g.world.findFree(spot[0], spot[1]);
+    r.actor.setPos(x, z); r.mon.level = 9; r.mon.hp = 200; r.mon.species = 'wuschel';
+    ow.teleportPlayer(x - 5, z + 0.5);
+    window.__r = r;
+    window.__game.ui.fast = false;
+    g.run(() => ow.wildBattle(r, false));
+  });
+  await c.wait(5500);
+  await c.press('Enter'); await c.wait(300); await c.press('ArrowRight'); await c.wait(120); await c.shot('fire0');
+  await c.press('Enter'); // Flammenstoß
+  await c.wait(1300); await c.shot('fire1');
+  await c.wait(1200); await c.shot('fire2');
+  await c.wait(2500); await c.shot('fire3');
+  await c.ev(() => { window.__game.ui.fast = true; });
+  await c.wait(5000);
+  await c.shot('fire4');
+  console.log(await c.ev(() => { const g = window.__game.game; return { mode: g.mode, hp: window.__r.mon.hp }; }));
+};
+module.exports.catchbattle = async (c) => {
+  await startNew(c);
+  await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 9);
+    g.state.defeatedTrainers.push('t_mia', 't_tomte');
+    const ow = G.overworld;
+    const r = ow.roamers.find((r) => r.zone === 2 && !r.special && r.actor.z < 82 && r.actor.z > 68 && r.actor.x > 44 && r.actor.x < 64);
+    r.mon.hp = 1; window.__r = r;
+    const [x, z] = g.world.findFree(r.actor.x - 5, r.actor.z + 1);
+    ow.teleportPlayer(x, z);
+    g.run(() => ow.wildBattle(r, false));
+  });
+  await c.wait(4000);
+  await c.press('ArrowRight'); await c.wait(150); await c.press('Enter'); // Siegelstein
+  await c.wait(1200);
+  await c.shot('cb_aim');
+  await c.page.keyboard.down('Space');
+  for (let i = 0; i < 120; i++) { await c.wait(20); if (await c.ev(() => document.querySelector('#aim .ret').classList.contains('lock'))) break; }
+  await c.page.keyboard.up('Space');
+  await c.wait(900); await c.shot('cb_1');
+  await c.wait(1500); await c.shot('cb_2');
+  await c.wait(3000); await c.shot('cb_3');
+  await drive(c, idle, 40000, 'catch-end');
+  console.log(await state(c));
+};

@@ -127,7 +127,7 @@ export function evolve(mon: Mon, to: string): void {
 
 export function xpReward(defeated: Mon, trainer: boolean): number {
   const sp = SPECIES[defeated.species];
-  return Math.max(1, Math.floor(((sp.xpYield * defeated.level) / 6) * (trainer ? 1.4 : 1) * (defeated.alpha ? 2 : 1)));
+  return Math.max(1, Math.floor(((sp.xpYield * defeated.level) / 3.4) * (trainer ? 1.4 : 1) * (defeated.alpha ? 2 : 1)));
 }
 
 export function validMoves(mon: Mon): string[] {

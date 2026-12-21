@@ -44,6 +44,10 @@ function monDetail(m: Mon | undefined): string {
 function pickList<T>(title: string, hint: string, items: T[], row: (it: T) => string, detail: (it: T | undefined) => string, opts: { start?: number; can?: (it: T) => boolean; empty?: string } = {}): Promise<number> {
   return new Promise((resolve) => {
     let sel = Math.max(0, Math.min(items.length - 1, opts.start ?? 0));
+    if (opts.can && items[sel] !== undefined && !opts.can(items[sel])) {
+      const k = items.findIndex((it) => opts.can!(it));
+      if (k >= 0) sel = k;
+    }
     const scr = ui.screen(title, hint, () => {
       if (input.consume('down') && items.length) {
         sel = (sel + 1) % items.length;
