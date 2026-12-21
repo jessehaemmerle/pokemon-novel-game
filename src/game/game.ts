@@ -4,7 +4,7 @@ import { audio } from '../core/audio';
 import { input } from '../core/input';
 import { FX } from '../battle/fx';
 import { ITEMS } from '../data/items';
-import { drawCampfire, drawMarketStall, drawRift, drawWell } from '../gfx/textures';
+import { getPC } from '../gfx/assets';
 import { RenderPipeline } from '../gfx/render';
 import { ui } from '../ui/ui';
 import { Actor, makeHumanActor, makeObjectActor, type CamInfo } from '../world/actors';
@@ -134,13 +134,13 @@ export class Game {
 
   private buildObjects(): void {
     POI.wells.forEach(([x, z], index) => {
-      const a = makeObjectActor('well', [drawWell(0), drawWell(1)], 2.6);
+      const a = makeObjectActor('well', [getPC('objects/well0'), getPC('objects/well1')], 2.6);
       a.setPos(x + 0.5, z + 0.5);
       this.addActor(a);
       this.objects.push({ kind: 'well', actor: a, x: x + 0.5, z: z + 0.5, index });
     });
     POI.campfires.forEach(([x, z], index) => {
-      const a = makeObjectActor('campfire', [drawCampfire(0), drawCampfire(1)], 1.25);
+      const a = makeObjectActor('campfire', [getPC('objects/campfire0'), getPC('objects/campfire1')], 1.25);
       a.mesh.castShadow = false;
       a.fps = 6;
       a.setPos(x + 0.5, z + 0.5);
@@ -148,7 +148,7 @@ export class Game {
       this.objects.push({ kind: 'campfire', actor: a, x: x + 0.5, z: z + 0.5, index });
     });
     POI.rifts.forEach(([x, z], index) => {
-      const a = makeObjectActor('rift', [drawRift(0), drawRift(1)], index === 3 ? 5 : 3.4);
+      const a = makeObjectActor('rift', [getPC('objects/rift0'), getPC('objects/rift1')], index === 3 ? 5 : 3.4);
       a.mesh.castShadow = false;
       a.fps = 5;
       a.setPos(x + 0.5, z + 0.5);
@@ -157,7 +157,7 @@ export class Game {
       this.objects.push({ kind: 'rift', actor: a, x: x + 0.5, z: z + 0.5, index });
     });
     POI.stalls.forEach(([x, z], index) => {
-      const a = makeObjectActor('stall', [drawMarketStall()], 2.2);
+      const a = makeObjectActor('stall', [getPC('objects/stall')], 2.2);
       a.setPos(x + 1, z + 0.5);
       this.addActor(a);
       this.objects.push({ kind: 'stall', actor: a, x: x + 1, z: z + 0.5, index });

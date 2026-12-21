@@ -11,7 +11,8 @@ geschützten Marken, Figuren oder gerippten Sprites verwendet.
 npm install
 npm run dev      # Entwicklungsserver (http://localhost:5173)
 npm run build    # Produktions-Build nach dist/
-npm test         # Unit-Tests (Kampflogik, Daten, Welt, 500+ Arten)
+npm test         # Unit-Tests (Kampflogik, Daten, Welt, Arten, Grafik-Dateien)
+npm run bake     # Grafik-Dateien neu exportieren (nur nötig, wenn man die Zeichenroutinen ändert; Dev-Server muss laufen)
 ```
 
 ## Was drin ist
@@ -42,12 +43,33 @@ npm test         # Unit-Tests (Kampflogik, Daten, Welt, 500+ Arten)
 Auf Touch-Geräten erscheinen ein Steuerkreuz und Knöpfe. Gespeichert wird an Brunnen/Rastfeuern
 und im Menü (localStorage).
 
+## Grafik-Assets
+
+Alle Grafiken liegen als fertige PNG-Dateien im Repo und werden beim Start nur geladen –
+zur Laufzeit wird nichts gezeichnet:
+
+```
+public/assets/manifest.json     Verzeichnis aller Dateien
+public/assets/creatures.png     Atlas der 512 eigenen Runlinge (je 2 Frames, 64er-Zellen)
+public/assets/humans/*.png      Figuren (3 Schritte × 4 Blickrichtungen)
+public/assets/world/*.png       Bodenkacheln, Wasser, Fels, Hauswände, Dächer
+public/assets/props/*.png       Bäume, Büsche, Felsen, Gras, Kristalle …
+public/assets/objects/*.png     Brunnen, Rastfeuer, Risse, Marktstand
+public/assets/fx/*.png          Partikel, Schatten, Sprechblasen, Siegelsteine
+public/sprites/cc0/*.png        CC0-Sprites (siehe unten)
+```
+
+Die Dateien lassen sich direkt mit einem Grafikprogramm bearbeiten oder ersetzen. Die
+Zeichenroutinen unter `src/gfx/` (creatures, creaturegen, humans, textures) sind nur noch
+das Werkzeug, mit dem diese Dateien einmalig erzeugt wurden (`npm run bake`).
+Weiterhin berechnet werden Geländeform, Beleuchtung und die Minikarte.
+
 ## CC0-Sprites
 
 103 Arten (IDs `cc_*`, definiert in `src/data/cc0.ts`) verwenden Monster-Kacheln aus dem kuratierten
 CC0-Export des Open-Source-Projekts *Dungeon Crawl Stone Soup* (`crawl/tiles`, Release Nov-2015).
 Quelle, Lizenz und Dateiliste: [`public/sprites/cc0/LICENSE.md`](public/sprites/cc0/LICENSE.md).
-Fehlt eine PNG-Datei, zeichnet der Generator ersatzweise ein eigenes Sprite.
+Fehlt eine PNG-Datei, erscheint ein Platzhalter.
 
 ## Eigene Sprites einbinden
 

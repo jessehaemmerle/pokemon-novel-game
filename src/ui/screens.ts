@@ -9,7 +9,7 @@ import { QUESTS, mainObjective } from '../data/story';
 import { game } from '../game/game';
 import { calcStats, healFull, maxHp, monName, xpForLevel, type Mon } from '../game/monster';
 import { addItem, hasSave, itemCount } from '../game/state';
-import { drawSeal } from '../gfx/textures';
+import { getPC } from '../gfx/assets';
 import { creatureIcon, pcIcon } from '../world/actors';
 import { W, H, G, P } from '../world/world';
 import { el, esc, hpClass, ui } from './ui';
@@ -172,7 +172,7 @@ async function boxScreen(): Promise<void> {
 
 function itemIcon(id: string): string {
   const tier = id === 'grosssiegel' ? 1 : id === 'meistersiegel' ? 2 : 0;
-  return ITEMS[id].kind === 'capture' ? `<img class="px" src="${pcIcon('seal' + tier, () => drawSeal(tier))}">` : '<span style="width:24px;text-align:center">◈</span>';
+  return ITEMS[id].kind === 'capture' ? `<img class="px" src="${pcIcon('seal' + tier, () => getPC('fx/seal_' + tier))}">` : '<span style="width:24px;text-align:center">◈</span>';
 }
 
 async function bagScreen(): Promise<void> {
@@ -356,7 +356,7 @@ export async function titleScreen(): Promise<'new' | 'continue'> {
   const t = el('div', '', ui.root);
   t.id = 'title';
   t.style.display = 'flex';
-  t.innerHTML = '<h1>Runlinge</h1><h2>CHRONIKEN VON VALMORA</h2><div class="foot">Ein eigenständiges 2.5D-Monster-Abenteuer · eigene, prozedural erzeugte Grafik und Musik · plus CC0-Sprites<br>Steuerung: WASD/Pfeile · E/Enter Aktion · F Zielwurf · R Wurfobjekt · Umschalt Schleichen · Tab Menü</div>';
+  t.innerHTML = '<h1>Runlinge</h1><h2>CHRONIKEN VON VALMORA</h2><div class="foot">Ein eigenständiges 2.5D-Monster-Abenteuer · eigene Pixel-Grafik und Musik · plus CC0-Sprites<br>Steuerung: WASD/Pfeile · E/Enter Aktion · F Zielwurf · R Wurfobjekt · Umschalt Schleichen · Tab Menü</div>';
   const save = hasSave();
   const c = await ui.menu([{ label: 'Neues Spiel' }, { label: 'Fortsetzen', disabled: !save }], { parent: t, cancel: false, start: save ? 1 : 0 });
   t.remove();
@@ -504,7 +504,7 @@ export function updateHud(): void {
       ui.throwEl.style.display = 'flex';
       const tier = item === 'grosssiegel' ? 1 : item === 'meistersiegel' ? 2 : 0;
       const lead = st.party.find((m) => m.hp > 0);
-      const icon = item === 'partner' && lead ? creatureIcon(artId(lead.species)) : pcIcon('seal' + tier, () => drawSeal(tier));
+      const icon = item === 'partner' && lead ? creatureIcon(artId(lead.species)) : pcIcon('seal' + tier, () => getPC('fx/seal_' + tier));
       const label = item === 'partner' ? 'Gefährte' : `${ITEMS[item].name} ×${itemCount(st, item)}`;
       ui.throwEl.innerHTML = `<img class="px" src="${icon}"><span>${label}</span><span><kbd>F</kbd> zielen · <kbd>R</kbd> wechseln</span>`;
     }

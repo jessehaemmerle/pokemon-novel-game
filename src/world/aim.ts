@@ -7,7 +7,7 @@ import { ITEMS } from '../data/items';
 import { game } from '../game/game';
 import { monName } from '../game/monster';
 import { firstAlive, itemCount } from '../game/state';
-import { drawSeal } from '../gfx/textures';
+import { getPC } from '../gfx/assets';
 import { ui } from '../ui/ui';
 import { makeObjectActor, type Actor } from './actors';
 import { P } from './world';
@@ -45,7 +45,7 @@ const SEAL_TIER: Record<string, number> = { siegelstein: 0, grosssiegel: 1, meis
 
 export function sealActor(item: string, open = false): Actor {
   const tier = SEAL_TIER[item] ?? 0;
-  const a = makeObjectActor('seal' + tier + (open ? 'o' : ''), [drawSeal(tier, open)], 0.42);
+  const a = makeObjectActor('seal' + tier + (open ? 'o' : ''), [getPC('fx/seal_' + tier + (open ? '_open' : ''))], 0.42);
   a.shadow.visible = true;
   return a;
 }

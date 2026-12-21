@@ -1,7 +1,7 @@
 // Partikel- und Effektsystem. Pixel-Partikel (instanziert, kamerazugewandt), Strahlen,
 // Bodenringe, Felsnadeln, Bodenfeuer. Wird von Attacken-Animationen und der Welt genutzt.
 import * as THREE from 'three';
-import { drawParticle, pcTexture, type ParticleKind } from '../gfx/textures';
+import { getPC, pcTexture, type ParticleKind } from '../gfx/assets';
 import type { World } from '../world/world';
 
 interface Particle {
@@ -85,7 +85,7 @@ export class FX {
     if (!m) {
       let t = this.textures.get(kind);
       if (!t) {
-        t = pcTexture(drawParticle(kind));
+        t = pcTexture(getPC('fx/particle_' + kind));
         this.textures.set(kind, t);
       }
       const mat = add

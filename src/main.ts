@@ -6,7 +6,8 @@ import { refreshQuests } from './data/story';
 import { game } from './game/game';
 import { makeMon } from './game/monster';
 import { addItem, addMon, deleteSave, loadState, newState } from './game/state';
-import { loadSpriteOverrides } from './gfx/creatures';
+import { loadAssets } from './gfx/assets';
+import { loadSpriteOverrides } from './gfx/sprites';
 import { titleScreen, updateHud } from './ui/screens';
 import { ui } from './ui/ui';
 import { overworld } from './world/overworld';
@@ -92,8 +93,13 @@ function setupTouch(): void {
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
-  // Optionale eigene Sprites (public/sprites) vor dem Start laden
-  await Promise.race([loadSpriteOverrides(), new Promise((res) => setTimeout(res, 2500))]);
+  // Grafikdateien laden (public/assets), danach Einzel-Sprites (public/sprites)
+  const loading = document.getElementById('loading');
+  await loadAssets('./assets/', (done, total) => {
+    if (loading) loading.textContent = `Lade Grafiken … ${Math.round((done / total) * 100)} %`;
+  });
+  await Promise.race([loadSpriteOverrides(), new Promise((res) => setTimeout(res, 4000))]);
+  loading?.remove();
   game.init(canvas);
   overworld.init();
   game.onHud = updateHud;

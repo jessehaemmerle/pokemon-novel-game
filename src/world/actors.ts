@@ -1,10 +1,10 @@
 // Sprite-Figuren in der 3D-Welt (Billboards): Menschen, Runlinge, Objekte wie Brunnen/Risse.
 import * as THREE from 'three';
-import { renderCreature, creatureSize } from '../gfx/creatures';
-import { buildHumanSheet, LOOKS, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_UP, type HumanLook } from '../gfx/humans';
+import { renderCreature, creatureSize } from '../gfx/sprites';
+import { DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_UP } from '../gfx/humans';
 import { PC } from '../gfx/pixel';
 import { depthMaterialFor } from '../gfx/render';
-import { drawBubble, drawShadow, pcTexture } from '../gfx/textures';
+import { bubbleKey, getPC, hasPC, pcTexture } from '../gfx/assets';
 import type { World } from './world';
 
 export interface Sheet {
@@ -36,11 +36,11 @@ export function creatureSheet(artId: string): Sheet {
   return sheetCache.get(key) ?? sheetFromPC(key, renderCreature(artId));
 }
 
-export function humanSheet(lookId: string, look?: HumanLook): Sheet {
+export function humanSheet(lookId: string): Sheet {
   const key = 'h:' + lookId;
   let s = sheetCache.get(key);
   if (s) return s;
-  const pc = buildHumanSheet(look ?? LOOKS[lookId] ?? LOOKS.villagerA);
+  const pc = getPC(hasPC('humans/' + lookId) ? 'humans/' + lookId : 'humans/villagerA');
   s = { texture: pcTexture(pc), cols: 3, rows: 4, fw: 24, fh: 32 };
   sheetCache.set(key, s);
   return s;
@@ -135,7 +135,7 @@ export class Actor {
     this.mesh.rotation.order = 'YXZ';
     this.mesh.castShadow = true;
     this.mesh.customDepthMaterial = depthMaterialFor(this.tex);
-    if (!shadowMat) shadowMat = new THREE.MeshBasicMaterial({ map: pcTexture(drawShadow()), transparent: true, depthWrite: false, opacity: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    if (!shadowMat) shadowMat = new THREE.MeshBasicMaterial({ map: pcTexture(getPC('fx/shadow')), transparent: true, depthWrite: false, opacity: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.shadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.shadow.renderOrder = 2;
     this.group.add(this.shadow, this.mesh);
@@ -176,7 +176,7 @@ export class Actor {
     }
     let t = bubbleTex.get(sym);
     if (!t) {
-      t = pcTexture(drawBubble(sym));
+      t = pcTexture(getPC(bubbleKey(sym)));
       bubbleTex.set(sym, t);
     }
     if (!this.bubble) {

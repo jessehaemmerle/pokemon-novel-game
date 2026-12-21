@@ -4,10 +4,9 @@
 import * as THREE from 'three';
 import { hash2 } from '../core/rng';
 import {
-  buildTileAtlas, T, type TileAtlas, pcTexture, drawTree, drawPine, drawDeadTree, drawBush, drawRock, drawTallGrass, drawFlower,
-  drawCrystal, drawStump, drawSign, drawFence, drawCliffTexture, drawWater, buildHouseTextures,
-} from '../gfx/textures';
-import { addWind, depthMaterialFor, makeWaterNormalMap } from '../gfx/render';
+  loadTileAtlas, T, type TileAtlas, pcTexture, getPC, repeatTexture, houseTextures,
+} from '../gfx/assets';
+import { addWind, depthMaterialFor } from '../gfx/render';
 import { G, P, S, W, H, Z, ZONES, HOUSES, type World } from './world';
 
 interface PropCfg {
@@ -48,7 +47,7 @@ export class WorldView {
   private time = 0;
 
   constructor(readonly world: World) {
-    this.atlas = buildTileAtlas();
+    this.atlas = loadTileAtlas();
     this.buildTerrain();
     this.buildWater();
     this.buildCliffs();
@@ -209,12 +208,12 @@ export class WorldView {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    const wt = pcTexture(drawWater(0));
+    const wt = pcTexture(getPC('world/water'));
     wt.wrapS = THREE.RepeatWrapping;
     wt.wrapT = THREE.RepeatWrapping;
     this.waterTex = [wt];
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    this.waterNormal = makeWaterNormalMap();
+    this.waterNormal = repeatTexture('world/water_normal', true);
     const mat = new THREE.MeshPhongMaterial({ map: this.waterTex[0], transparent: true, opacity: 0.84, shininess: 140, specular: new THREE.Color('#ffffff'), normalMap: this.waterNormal, normalScale: new THREE.Vector2(0.55, 0.55) });
     this.waterNormal.repeat.set(0.35, 0.35);
     this.water = new THREE.Mesh(geo, mat);
@@ -324,7 +323,7 @@ export class WorldView {
       m.matrixAutoUpdate = false;
       this.group.add(m);
     };
-    const cliffTex = pcTexture(drawCliffTexture('#b0aaa0'));
+    const cliffTex = pcTexture(getPC('world/cliff'));
     cliffTex.wrapS = THREE.RepeatWrapping;
     cliffTex.wrapT = THREE.RepeatWrapping;
     mk(sidePos, sideUv, sideCol, cliffTex);
@@ -337,23 +336,23 @@ export class WorldView {
     const w = this.world;
     const cfg = (type: number, tex: THREE.Texture, wd: number, h: number, o: Partial<PropCfg> = {}) =>
       this.propCfg.set(type, { tex, w: wd, h, crossed: true, jitter: 0.25, scaleVar: 0.2, spare: 0, ...o });
-    cfg(P.TREE, pcTexture(drawTree(0)), 2.7, 3.6, { spare: 20 });
-    cfg(P.TREE2, pcTexture(drawTree(1)), 2.7, 3.6, { spare: 20 });
-    cfg(P.PINE, pcTexture(drawPine(false)), 2.2, 3.5);
-    cfg(P.SNOWPINE, pcTexture(drawPine(true)), 2.2, 3.5);
-    cfg(P.DEADTREE, pcTexture(drawDeadTree()), 2.4, 3.2, { spare: 120 });
-    cfg(P.BUSH, pcTexture(drawBush()), 1.35, 1.15);
-    cfg(P.ROCK, pcTexture(drawRock(false)), 1.25, 1.0);
-    cfg(P.BIGROCK, pcTexture(drawRock(true)), 2.0, 1.8, { jitter: 0.1 });
-    cfg(P.ASHROCK, pcTexture(drawRock(false, '#4e464c')), 1.3, 1.05);
-    cfg(P.TALLGRASS, pcTexture(drawTallGrass()), 1.2, 0.8, { spare: 400, jitter: 0.12, scaleVar: 0.25 });
-    cfg(P.REED, pcTexture(drawTallGrass('#a8a850')), 1.0, 1.15, { jitter: 0.2 });
-    cfg(P.FLOWER, pcTexture(drawFlower(0)), 0.5, 0.5, { jitter: 0.3 });
-    cfg(P.CRYSTAL, pcTexture(drawCrystal('#8a6af0')), 0.95, 1.5, { jitter: 0.05, scaleVar: 0.1 });
-    cfg(P.ICECRYSTAL, pcTexture(drawCrystal('#6ac8f0')), 0.9, 1.4);
-    cfg(P.STUMP, pcTexture(drawStump()), 0.85, 0.62);
-    cfg(P.SIGN, pcTexture(drawSign()), 0.8, 0.95, { crossed: false, jitter: 0, scaleVar: 0 });
-    cfg(P.FENCE, pcTexture(drawFence()), 1.0, 0.65, { crossed: false, jitter: 0, scaleVar: 0 });
+    cfg(P.TREE, pcTexture(getPC('props/tree0')), 2.7, 3.6, { spare: 20 });
+    cfg(P.TREE2, pcTexture(getPC('props/tree1')), 2.7, 3.6, { spare: 20 });
+    cfg(P.PINE, pcTexture(getPC('props/pine')), 2.2, 3.5);
+    cfg(P.SNOWPINE, pcTexture(getPC('props/snowpine')), 2.2, 3.5);
+    cfg(P.DEADTREE, pcTexture(getPC('props/deadtree')), 2.4, 3.2, { spare: 120 });
+    cfg(P.BUSH, pcTexture(getPC('props/bush')), 1.35, 1.15);
+    cfg(P.ROCK, pcTexture(getPC('props/rock')), 1.25, 1.0);
+    cfg(P.BIGROCK, pcTexture(getPC('props/bigrock')), 2.0, 1.8, { jitter: 0.1 });
+    cfg(P.ASHROCK, pcTexture(getPC('props/ashrock')), 1.3, 1.05);
+    cfg(P.TALLGRASS, pcTexture(getPC('props/tallgrass')), 1.2, 0.8, { spare: 400, jitter: 0.12, scaleVar: 0.25 });
+    cfg(P.REED, pcTexture(getPC('props/reed')), 1.0, 1.15, { jitter: 0.2 });
+    cfg(P.FLOWER, pcTexture(getPC('props/flower')), 0.5, 0.5, { jitter: 0.3 });
+    cfg(P.CRYSTAL, pcTexture(getPC('props/crystal')), 0.95, 1.5, { jitter: 0.05, scaleVar: 0.1 });
+    cfg(P.ICECRYSTAL, pcTexture(getPC('props/icecrystal')), 0.9, 1.4);
+    cfg(P.STUMP, pcTexture(getPC('props/stump')), 0.85, 0.62);
+    cfg(P.SIGN, pcTexture(getPC('props/sign')), 0.8, 0.95, { crossed: false, jitter: 0, scaleVar: 0 });
+    cfg(P.FENCE, pcTexture(getPC('props/fence')), 1.0, 0.65, { crossed: false, jitter: 0, scaleVar: 0 });
     // Extra-Blumenfarben teilen sich die Textur über Instanzfarbe
 
     const counts = new Map<number, number>();
@@ -546,10 +545,10 @@ export class WorldView {
 
   private buildHouses(): void {
     const w = this.world;
-    const texCache = new Map<number, ReturnType<typeof buildHouseTextures>>();
+    const texCache = new Map<number, ReturnType<typeof houseTextures>>();
     for (const h of HOUSES) {
       let tx = texCache.get(h.variant);
-      if (!tx) { tx = buildHouseTextures(h.variant); texCache.set(h.variant, tx); }
+      if (!tx) { tx = houseTextures(h.variant); texCache.set(h.variant, tx); }
       let base = Infinity;
       let top = -Infinity;
       for (let z = h.z; z <= h.z + h.d; z++) for (let x = h.x; x <= h.x + h.w; x++) {
