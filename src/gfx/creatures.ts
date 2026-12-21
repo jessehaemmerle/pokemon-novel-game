@@ -1,6 +1,7 @@
 // Sprite-Definitionen aller Runlinge. Jede Kreatur ist eine kleine Zeichenroutine
 // (blickt nach RECHTS, 2 Idle-Frames). Originale Entwürfe, komplett prozedural gezeichnet.
 import { PC, ramp, hueRemap, hueRotate } from './pixel';
+import { GEN_SPECS, drawGenerated } from './creaturegen';
 
 export interface CreatureArt {
   size: number;
@@ -1104,10 +1105,69 @@ export function registerForm(id: string, base: string, fn: (r: number, g: number
 
 const cache = new Map<string, PC[]>();
 
+/** Eigene Sprites (PNG) können generierte/handgezeichnete ersetzen – siehe public/sprites/README.md. */
+export function setCreatureOverride(id: string, frames: PC[]): void {
+  cache.set(id, frames);
+}
+
+/**
+ * Lädt optionale Sprite-Überschreibungen: sprites/manifest.json = { "<art-id>": "datei.png", … }.
+ * Ein PNG enthält 1 oder 2 Frames nebeneinander (quadratisch), Blick nach rechts.
+ */
+export async function loadSpriteOverrides(base = './sprites/'): Promise<number> {
+  try {
+    const res = await fetch(base + 'manifest.json');
+    if (!res.ok) return 0;
+    const manifest = (await res.json()) as Record<string, string>;
+    let n = 0;
+    await Promise.all(
+      Object.entries(manifest).map(async ([id, file]) => {
+        try {
+          const img = new Image();
+          img.src = base + file;
+          await img.decode();
+          const frames = img.width >= img.height * 2 ? 2 : 1;
+          const fw = Math.floor(img.width / frames);
+          const cv = document.createElement('canvas');
+          cv.width = img.width;
+          cv.height = img.height;
+          const ctx = cv.getContext('2d')!;
+          ctx.drawImage(img, 0, 0);
+          const out: PC[] = [];
+          for (let f = 0; f < 2; f++) {
+            const pc = new PC(fw, img.height);
+            pc.data.set(ctx.getImageData((f % frames) * fw, 0, fw, img.height).data);
+            out.push(pc);
+          }
+          setCreatureOverride(id, out);
+          n++;
+        } catch {
+          /* einzelnes Sprite fehlt – Standard bleibt */
+        }
+      }),
+    );
+    return n;
+  } catch {
+    return 0;
+  }
+}
+
 /** Rendert beide Idle-Frames einer Kreatur (mit Außenkontur). */
 export function renderCreature(id: string): PC[] {
   let frames = cache.get(id);
   if (frames) return frames;
+  const gs = GEN_SPECS[id];
+  if (gs) {
+    const size = gs.stage === 0 ? 48 : 64;
+    frames = [0, 1].map((f) => {
+      const c = new PC(size, size);
+      drawGenerated(c, f, gs);
+      c.outline();
+      return c;
+    });
+    cache.set(id, frames);
+    return frames;
+  }
   const form = FORM_RECOLOR[id];
   const art = ART[form ? form.base : id] ?? ART.moosel;
   frames = [0, 1].map((f) => {
@@ -1122,12 +1182,14 @@ export function renderCreature(id: string): PC[] {
 }
 
 export function creatureSize(id: string): number {
+  const cached = cache.get(id);
+  if (cached) return cached[0].h;
+  const gs = GEN_SPECS[id];
+  if (gs) return gs.stage === 0 ? 48 : 64;
   const form = FORM_RECOLOR[id];
   return (ART[form ? form.base : id] ?? ART.moosel).size;
 }
 
-// ───────────────────────── Regionalformen ─────────────────────────
-// Skjorn-Form: Wolle und Hörnchen aus Eis (Frost).
 registerForm('wuschel_skjorn', 'wuschel', hueRemap(40, 18, 205, 0.85, 0.02));
 // Glutkamm-Form: Kiesel glühen wie Schlacke, Haut aschbraun (Glut).
 registerForm('kieselkroete_glut', 'kieselkroete', (r, g, b) => {

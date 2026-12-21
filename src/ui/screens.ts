@@ -206,7 +206,7 @@ async function dexScreen(): Promise<void> {
   await new Promise<void>((resolve) => {
     let sel = 0;
     const n = SPECIES_LIST.length;
-    const scr = ui.screen(`Bestiarium · ${st.caught.length} gebunden / ${st.seen.length} gesehen / ${n}`, '<kbd>Esc</kbd> zurück', () => {
+    const scr = ui.screen(`Bestiarium · ${st.caught.length} gebunden / ${st.seen.length} gesehen / ${n}`, '<kbd>←→↑↓</kbd> blättern · <kbd>Esc</kbd> zurück', () => {
       let d = 0;
       if (input.consume('right')) d = 1;
       else if (input.consume('left')) d = -1;
@@ -235,8 +235,12 @@ async function dexScreen(): Promise<void> {
       };
       return c;
     });
+    let prev = -1;
     const render = () => {
-      cells.forEach((c, i) => c.classList.toggle('sel', i === sel));
+      if (prev >= 0) cells[prev].classList.remove('sel');
+      cells[sel].classList.add('sel');
+      prev = sel;
+      cells[sel].scrollIntoView?.({ block: 'nearest' });
       const sp = SPECIES_LIST[sel];
       const seen = st.seen.includes(sp.id);
       const got = st.caught.includes(sp.id);

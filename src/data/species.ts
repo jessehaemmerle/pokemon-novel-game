@@ -1,4 +1,5 @@
 import type { Element, RegionId } from './elements';
+import { generateSpecies } from './gen';
 
 export interface Stats {
   hp: number;
@@ -238,6 +239,13 @@ const list: SpeciesDef[] = [
     desc: 'Der Wächter der Risse. Halb Tag, halb Nacht – er hält die Welten auseinander und doch verbunden.',
   },
 ];
+
+/** Anzahl handgezeichneter Arten (Rest wird generiert). */
+export const HANDMADE_COUNT = list.length;
+const generated = generateSpecies(new Set(list.map((s) => s.name)));
+list.push(...generated.list);
+/** Zusätzliche Lebensräume der generierten Arten je Zone. */
+export const GEN_SPAWNS: Record<number, [string, number][]> = generated.spawns;
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));
 export const SPECIES_LIST = list;

@@ -12,7 +12,7 @@ import { calcStats, evolve, gainXp, maxHp, monName, xpForLevel, xpReward, type M
 import { addItem, addMon, firstAlive, itemCount, markCaught, markSeen } from '../game/state';
 import { chooseMon, useItemOn } from '../ui/screens';
 import { ui } from '../ui/ui';
-import { makeCreatureActor, type Actor } from '../world/actors';
+import { creatureSheet, makeCreatureActor, type Actor } from '../world/actors';
 import { runAim, sealActor } from '../world/aim';
 import { overworld } from '../world/overworld';
 import { G, P, S } from '../world/world';
@@ -934,7 +934,7 @@ class Battle {
     evolve(m, evo.to);
     markCaught(game.state, m.species);
     const nsp = SPECIES[m.species];
-    actor.setSheet((await import('../world/actors')).creatureSheet(artId(m.species)), nsp.scale);
+    actor.setSheet(creatureSheet(artId(m.species)), nsp.scale);
     actor.floats = !!nsp.floats;
     actor.tint.setRGB(1, 1, 1);
     em.dead = true;

@@ -398,3 +398,21 @@ module.exports.catchbattle = async (c) => {
   await drive(c, idle, 40000, 'catch-end');
   console.log(await state(c));
 };
+
+module.exports.dex = async (c) => {
+  await startNew(c);
+  const info = await c.ev(() => {
+    const G = window.__game; const g = G.game;
+    G.debugStart('zuendel', 12);
+    const all = [...new Set(G.overworld.roamers.map((r) => r.mon.species))];
+    for (const r of G.overworld.roamers.slice(0, 40)) { if (!g.state.seen.includes(r.mon.species)) g.state.seen.push(r.mon.species); }
+    for (const sp of g.state.seen.slice(0, 14)) if (!g.state.caught.includes(sp)) g.state.caught.push(sp);
+    return { roamers: G.overworld.roamers.length, distinct: all.length };
+  });
+  console.log(info);
+  await tp(c, 50.5, 78.5); await c.wait(600); await c.shot('gen_meadow');
+  await c.press('Tab'); await c.wait(200);
+  await c.press('ArrowDown'); await c.press('ArrowDown'); await c.press('ArrowDown'); await c.press('Enter'); await c.wait(400);
+  for (let i = 0; i < 9; i++) await c.press('ArrowDown', 30);
+  await c.wait(300); await c.shot('gen_dex');
+};

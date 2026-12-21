@@ -112,7 +112,7 @@ img.px, .px { image-rendering: pixelated; }
 .detail .stats .sb { height: 4px; background: #1a1c2c; border-radius: 2px; overflow: hidden; }
 .detail .stats .sb i { display: block; height: 100%; background: #f2cf3a; }
 .detail .mv { display: flex; gap: 5px; align-items: center; margin-top: 2px; }
-.dexgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; align-content: start; flex: 0 0 240px; }
+.dexgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; align-content: start; flex: 0 0 248px; overflow-y: auto; max-height: 100%; padding-right: 3px; scrollbar-width: thin; }
 .dexgrid .cell { height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(238,240,250,.25); border-radius: 3px; background: rgba(8,10,28,.4); position: relative; cursor: pointer; }
 .dexgrid .cell.sel { border-color: #f2cf3a; background: rgba(255,255,255,.18); }
 .dexgrid .cell img { width: 30px; height: 30px; object-fit: contain; }

@@ -4,6 +4,7 @@ import { ITEMS } from '../src/data/items';
 import { MOVES, MOVE_LIST } from '../src/data/moves';
 import { SPECIES, SPECIES_LIST } from '../src/data/species';
 import { ART, FORM_RECOLOR } from '../src/gfx/creatures';
+import { GEN_SPECS } from '../src/gfx/creaturegen';
 import { ZONES } from '../src/world/world';
 
 describe('Daten-Konsistenz', () => {
@@ -15,7 +16,7 @@ describe('Daten-Konsistenz', () => {
       if (sp.evolve) expect(SPECIES[sp.evolve.to], `${sp.id} → ${sp.evolve.to}`).toBeDefined();
       if (sp.formOf) expect(SPECIES[sp.formOf]).toBeDefined();
       const art = sp.art ?? sp.id;
-      expect(ART[art] ?? FORM_RECOLOR[art], `Sprite für ${sp.id}`).toBeDefined();
+      expect(ART[art] ?? FORM_RECOLOR[art] ?? GEN_SPECS[art], `Sprite für ${sp.id}`).toBeDefined();
       for (const e of sp.elements) expect(ELEMENTS).toContain(e);
     }
   });

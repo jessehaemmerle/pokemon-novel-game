@@ -6,7 +6,7 @@ import { rng } from '../core/rng';
 import { runBattle } from '../battle/scene';
 import { captureSequence } from '../battle/capture';
 import { ITEMS } from '../data/items';
-import { SPECIES, artId } from '../data/species';
+import { GEN_SPAWNS, SPECIES, artId } from '../data/species';
 import { NPCS, TRIGGERS, refreshQuests, riftInteract, stallShop, questActive, type NpcDef } from '../data/story';
 import { game } from '../game/game';
 import { makeMon, monName, type Mon } from '../game/monster';
@@ -125,7 +125,8 @@ export class Overworld {
     if (!zd.spawns.length) return;
     const spot = this.randomSpot(zid, awayFromPlayer ? 17 : 7);
     if (!spot) return;
-    const species = rng.weighted(zd.spawns, (s) => s[1])[0];
+    const pool = [...zd.spawns, ...(GEN_SPAWNS[zid] ?? [])];
+    const species = rng.weighted(pool, (s) => s[1])[0];
     const alpha = rng.chance(0.045);
     const level = rng.int(zd.levels[0], zd.levels[1]) + (alpha ? 4 : 0);
     this.addRoamer(makeMon(species, level, alpha ? { alpha: true } : {}), spot[0], spot[1], zid);
