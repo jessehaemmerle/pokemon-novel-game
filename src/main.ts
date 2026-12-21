@@ -97,6 +97,8 @@ async function boot(): Promise<void> {
   game.init(canvas);
   overworld.init();
   game.onHud = updateHud;
+  input.onGesture = () => audio.unlock();
+  document.addEventListener('pointerdown', () => audio.unlock());
   setupTouch();
   game.start();
 

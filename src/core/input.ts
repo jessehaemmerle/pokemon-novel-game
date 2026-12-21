@@ -29,6 +29,8 @@ class Input {
   /** Wurde seit dem letzten Frame irgendetwas gedrückt? (für Audio-Freischaltung) */
   anyPress = false;
   pointerLocked = false;
+  /** Wird direkt im Eingabe-Ereignis aufgerufen (z. B. um Audio freizuschalten). */
+  onGesture: (() => void) | null = null;
 
   init(target: HTMLElement): void {
     window.addEventListener('keydown', (e) => {
@@ -38,6 +40,7 @@ class Input {
       if (this.keysDown.has(e.code)) return;
       this.keysDown.add(e.code);
       this.anyPress = true;
+      this.onGesture?.();
       for (const b of btns) this.press(b);
     });
     window.addEventListener('keyup', (e) => {
@@ -61,6 +64,7 @@ class Input {
     });
     target.addEventListener('mousedown', (e) => {
       this.anyPress = true;
+      this.onGesture?.();
       if (e.button === 0) this.press('charge');
       if (e.button === 2) this.press('b');
     });
